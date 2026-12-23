@@ -532,6 +532,10 @@ addEventListener('appinstalled',()=>{dip=null;put('insN','0');ins(false);$('insM
 $('insN').onclick=()=>{put('insN',String(Date.now()));ins(false)};$('insM').onclick=()=>ins(true);
 $('insY').onclick=async()=>{const d=dip;if(!d)return;dip=null;ins(false);d.prompt();try{const c=await d.userChoice;if(c&&c.outcome==='dismissed')put('insN',String(Date.now()))}catch{}};
 $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
+// Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
+const VER='2026-12-23-1';
+const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();go(location.hash.slice(1)||'start');
 }
 </script>
