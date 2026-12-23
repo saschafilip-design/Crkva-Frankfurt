@@ -39,6 +39,7 @@ header .in{position:relative}#lang{position:absolute;right:14px;top:calc(100% + 
 <button id="lb" aria-haspopup="true" aria-expanded="false" aria-label="Језик / Jezik / Sprache / Language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-5 9 0 18M12 3q5 9 0 18"/></svg><b></b></button>
 <div id="lang" hidden><button data-l="cyr" lang="sr">Српски (ћирилица)</button><button data-l="lat" lang="sr-Latn">Srpski (latinica)</button><button data-l="de" lang="de">Deutsch</button><button data-l="en" lang="en">English</button></div></div></header>
 <div class="note" data-t="Прототип, термини још нису потврђени|Prototyp, Termine noch nicht bestätigt"></div>
+<div class="note" id="off" hidden style="background:#1c0e09;color:#fff" data-t="Без интернета. Вести и мапа тренутно не раде.|Kein Internet. Neuigkeiten und Karte gehen gerade nicht."></div>
 
 <div id="v-start" class="v">
 <style>
@@ -355,6 +356,7 @@ const EN={"Möchtest du mehr sehen?":"Want to see more?","Facebook öffnen":"Ope
 "Saal": "Hall",
 "Metropolit Grigorije weiht den Saal des heiligen Sava unter der Kirche.": "Metropolitan Grigorije consecrates the Saint Sava Hall below the church.",
 "Beisammensein im Saal des heiligen Sava": "A gathering in the Saint Sava Hall",
+"Kein Internet. Neuigkeiten und Karte gehen gerade nicht.": "No internet. News and map are not available right now.",
 "Göttliche Liturgie": "Divine Liturgy",
 "Abendgottesdienst": "Evening service",
 "Heiligabend (Badnje veče)": "Christmas Eve (Badnje veče)",
@@ -677,8 +679,11 @@ addEventListener('appinstalled',()=>{dip=null;put('insN','0');ins(false);$('insM
 $('insX').onclick=$('insN').onclick=()=>{put('insN',String(Date.now()));ins(false)};$('insM').onclick=()=>{if(ios&&!inapp){location.hash='iphone';go('iphone')}else ins(true)};$('ipK').hidden=ios&&!inapp&&!inst;ipBild();
 $('insY').onclick=async()=>{const d=dip;if(!d)return;dip=null;ins(false);d.prompt();try{const c=await d.userChoice;if(c&&c.outcome==='dismissed')put('insN',String(Date.now()))}catch{}};
 $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
+// Ohne Internet: Hinweis zeigen, Rest kommt aus dem Speicher (sw.js)
+{const z=()=>$('off').hidden=navigator.onLine;addEventListener('online',()=>{z();upd()});addEventListener('offline',z);z()}
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active.postMessage({schriften:performance.getEntriesByType('resource').map(e=>e.name)}),1500)).catch(()=>{}));
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
-const VER='2026-12-23-28';
+const VER='2026-12-23-29';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();go(location.hash.slice(1)||'start');
