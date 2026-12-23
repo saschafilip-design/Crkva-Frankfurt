@@ -519,11 +519,12 @@ $('fbyes').onclick=()=>{put('fb','1');fb();if($('fbask').hidden===false){$('fbas
 let dip=null;const ua=navigator.userAgent,inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inapp=/FBAN|FBAV|FB_IAB|Instagram/.test(ua),andr=/Android/.test(ua);
 const steps=()=>dip?[]:inapp?['Додирните три тачке у углу|Tippe auf die drei Punkte in der Ecke','Изаберите „Отвори у прегледачу“|Wähle „Im Browser öffnen“','Тамо поново додирните „Додај апликацију на телефон“|Tippe dort noch einmal auf „App aufs Handy holen“']:ios?['Отворите ову страницу у Сафарију|Öffne diese Seite in Safari','Додирните „Подели“, квадрат са стрелицом|Tippe auf „Teilen“, das Quadrat mit dem Pfeil','Изаберите „Додај на почетни екран“|Wähle „Zum Home-Bildschirm“']:['Додирните три тачке горе десно|Tippe oben rechts auf die drei Punkte','Изаберите „Додај на почетни екран“|Wähle „Zum Startbildschirm hinzufügen“'];
 const ins=o=>{if(o&&!inst){$('insS').innerHTML=steps().map(x=>`<li>${T(x)}</li>`).join('');$('insS').hidden=!!dip;$('insY').hidden=!dip}$('ins').hidden=!o||inst};
-const auto=()=>{if(!inst&&!get('ins','')&&!$('v-start').hidden&&(dip||ios||inapp))ins(true)};
+const later=()=>Date.now()-Number(get('insN','0'))<12096e5;
+const auto=()=>{if(!inst&&!later()&&!$('v-start').hidden&&(dip||ios||inapp))ins(true)};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('insM').hidden=false;if(!$('ins').hidden)ins(true);else setTimeout(auto,1500)});
-addEventListener('appinstalled',()=>{dip=null;put('ins','1');ins(false);$('insM').hidden=true});
-$('insN').onclick=()=>{put('ins','1');ins(false)};$('insM').onclick=()=>ins(true);
-$('insY').onclick=async()=>{const d=dip;if(!d)return;dip=null;ins(false);put('ins','1');d.prompt();try{await d.userChoice}catch{}};
+addEventListener('appinstalled',()=>{dip=null;put('insN','0');ins(false);$('insM').hidden=true});
+$('insN').onclick=()=>{put('insN',String(Date.now()));ins(false)};$('insM').onclick=()=>ins(true);
+$('insY').onclick=async()=>{const d=dip;if(!d)return;dip=null;ins(false);d.prompt();try{const c=await d.userChoice;if(c&&c.outcome==='dismissed')put('insN',String(Date.now()))}catch{}};
 $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
 draw();go(location.hash.slice(1)||'start');
 }
