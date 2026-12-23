@@ -1,5 +1,5 @@
 // Damit die App ohne Internet läuft. Seite: zuerst Netz, sonst der gespeicherte Stand. Bilder und Schriften: sofort aus dem Speicher, im Hintergrund erneuert.
-const C='crkva-1',KERN=['./','manifest.webmanifest','ikona.jpg','ikonostas.jpg','mermer.jpg','grigorije.jpg','sala.jpg','symbol-192.png'];
+const C='crkva-2',KERN=['./','manifest.webmanifest','ikona.jpg','ikonostas.jpg','mermer.jpg','grigorije.jpg','symbol-192.png'];
 const FONT=/^https:\/\/fonts\.(googleapis|gstatic)\.com\//,W={ignoreVary:true};
 const lege=async(k,r)=>{if(r&&r.ok)await(await caches.open(C)).put(k,r.clone());return r};
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(KERN.map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(r.ok)return c.put(u,r);if(u==='./')throw Error(u)}).catch(x=>{if(u==='./')throw x})))))});
