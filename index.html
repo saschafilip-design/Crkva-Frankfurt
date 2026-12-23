@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crkva Frankfurt App</title>
+<meta name="claude:search" content="Klickbarer Prototyp einer Gemeinde-App für die Serbische Orthodoxe Kirche in Frankfurt am Main. Startbildschirm mit Kacheln, die je einen Bereich öffnen: Termine, einen Kirchenkalender mit Feiertagen, Slavas und Fastentagen, Gemeindeleben und Kontakt zu den Priestern. Auf Serbisch (kyrillisch und lateinisch) und Deutsch, in Marmor, Weinrot und Gold mit einem Auferstehungsfresko. Church app, parish app, crkveni kalendar.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#7a1230"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Monomakh&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fffdf9;--ink:#2c1a14;--mut:#6b5647;--wine:#7a1230;--soft:#f1e7d9;--line:#d9c7ac;--link:#7a1230;--gold:#dcb052}
+*{box-sizing:border-box;min-width:0}
+body{background:#f7f1e8 url(mermer.jpg) 50% 0/520px 900px;color:var(--ink);font:17px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;max-width:520px;min-height:100%;margin:auto;display:flex;flex-direction:column}html{height:100%;background:#e6d9c6}
+h1,h2,h3,header strong,.d b,.tiles span{font-family:var(--kirche);font-synthesis:none}html{--kirche:Almendra,Monomakh,Georgia,serif}html[lang=sr]{--kirche:Monomakh,Georgia,serif}h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:32px}h3{font-size:22px}html[lang=sr] h2{font-size:27px}html[lang=sr] h3{font-size:19px}html[lang=sr] header strong{font-size:18px}p{margin:0}a{color:var(--link)}
+button,input,select,textarea{font:inherit;font-size:17px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main,.in{max-width:680px;margin:auto}main{width:100%;margin:0 auto;padding:0 18px 36px}
+section{padding:24px 0 4px}[hidden]{display:none!important}
+.row{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.row>div{flex:1}.d{flex:none!important;width:58px;text-align:center;background:var(--soft);border-radius:10px;padding:7px 2px;line-height:1.1;font-size:14px}.d b{display:block;font-size:25px;line-height:1}
+.m{color:var(--mut);font-size:15px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 18px;border:0;border-radius:23px;background:var(--wine);color:#fff;text-decoration:none;font-weight:700}
+.b.s{background:var(--soft);color:var(--link)}.bs{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--wine);color:#fff}
+header .in{display:flex;align-items:center;gap:10px;padding:8px 18px;flex-wrap:wrap}
+header strong{flex:1;font-size:21px;line-height:1.1;min-width:130px}
+header{border-bottom:2px solid var(--gold)}header{position:sticky;top:0;z-index:5}#back{width:44px;height:44px;margin-left:-12px;border:0;background:none;padding:9px}#back svg{width:26px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#lang{display:flex;gap:2px}#lang button{min-width:44px;min-height:44px;border:0;border-radius:22px;background:none;color:#fff;padding:0 9px;font-size:15px}
+#lang [aria-pressed=true]{background:#fff;color:#7a1230;font-weight:700}
+.note{background:var(--gold);color:#2a0d16;font-size:14px;text-align:center;padding:5px 16px}
+</style>
+<header><div class="in"><button id="back" hidden aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><strong id="ttl" data-t="Храм Васкрсења Господњег|Auferstehungskirche Frankfurt"></strong>
+<div id="lang" role="group" aria-label="Sprache"><button data-l="de">DE</button><button data-l="cyr">СРП</button><button data-l="lat">SRP</button></div></div></header>
+<div class="note" data-t="Прототип, термини још нису потврђени|Prototyp, Termine noch nicht bestätigt"></div>
+
+<div id="v-start" class="v">
+<style>
+#v-start{flex:1;display:flex;flex-direction:column}
+.hero{border-bottom:3px solid var(--gold);flex:1;min-height:310px;position:relative;background:#4a0b22;color:#fff;padding:16px 18px 14px;overflow:hidden;display:flex;align-items:flex-end}
+.hero>img{position:absolute;inset:0 0 auto;width:100%;height:calc(100% - 66px);object-fit:cover;object-position:50% 25%}.hero::after{content:"";position:absolute;inset:auto 0 0;height:190px;background:linear-gradient(transparent,#4a0b22e6 48%,#4a0b22 66%)}
+.hero>div{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:1fr auto;align-items:end}.hero>div>:not(.cd){grid-column:1}.hero>div>.cd{grid-area:1/2;margin:0}.hero>div>#nT,.hero>div>#nW{grid-column:1/-1}.tiles span{font-size:18px}html[lang=sr] .tiles span{font-size:14.5px}html[lang=sr] .hero h1{font-size:25px}.hero h1{font-size:35px;margin:1px 0 2px}.hero p{font-size:16px}
+.cd{display:inline-block;margin-top:8px;background:var(--gold);color:#2a0d16;border-radius:16px;padding:3px 12px;font-weight:700;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:102px;gap:10px;padding:14px 14px 16px}
+.tiles button{border:1.5px solid #cfa85a;border-radius:18px;background:linear-gradient(#fffdf9e6,#f6ecdde6);box-shadow:0 2px 6px #6b4a2033,inset 0 0 0 3px #fffdf9;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;font-size:15px;font-weight:700;line-height:1.1}
+@media(max-height:740px){.hero{min-height:250px}.tiles{grid-auto-rows:86px;gap:8px;padding-block:10px}.tiles svg{width:28px;height:28px}}
+.tiles button:active{transform:scale(.96)}
+.tiles svg{width:32px;height:32px;fill:none;stroke:var(--link);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tiles small{font-size:13px;font-weight:400;color:var(--mut)}.tiles small:empty{display:none}
+</style>
+<div class="hero"><img src="ikona.jpg" alt="Fresko der Auferstehung Christi"><div><p data-t="Следеће редовно богослужење|Nächster regulärer Gottesdienst"></p><h1 id="nT"></h1><p id="nW"></p><span class="cd" id="nC"></span></div></div>
+<div class="tiles"><button data-go="termine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v5M10 3h4M6 12q0-6 6-6t6 6M5 12h14v10H5zM10 22v-5q2-3 4 0v5"/></svg><span data-t="Богослужења|Termine"></span><small id="kT"></small></button><button data-go="kalender"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 2v5M16 2v5"/></svg><span data-t="Календар|Kalender"></span><small id="kK"></small></button><button data-go="slava"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2q4 5 0 8-4-3 0-8zM9 12h6v10H9zM5 22h14"/></svg><span data-t="Моја слава|Meine Slava"></span><small id="kS"></small></button><button data-go="vesti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13v16H6q-2 0-2-2zM17 9h3v9q0 2-2 2h-1M7 8h7M7 12h7M7 16h4"/></svg><span data-t="Вести|Neuigkeiten"></span></button><button data-go="gemeinde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/></svg><span data-t="Хор и школа|Chor, Schule"></span></button><button data-go="anfrage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16q0 8-6 9v3h-4v-3q-6-1-6-9zM12 1q3.500 4 0 6-3.500-2 0-6z"/></svg><span data-t="Крштење и више|Taufe &amp; mehr"></span></button><button data-go="kontakt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.500 2q1.500 3.500 5 5.500l2.500-2.500 5 2v4q-1 2-3 2Q4 19 3 5q0-2 2-2z"/></svg><span data-t="Свештеници|Priester"></span></button><button data-go="besuch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22q-7-8-7-13a7 7 0 0114 0q0 5-7 13z"/><circle cx="12" cy="9" r="2.500"/></svg><span data-t="Посета и пут|Anfahrt"></span></button><button data-go="mehr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="19" cy="12" r="1.500"/></svg><span data-t="Још|Mehr"></span></button></div></div>
+
+<main id="v-termine" class="v" hidden>
+<section><h2 data-t="Богослужења и термини|Gottesdienste und Termine"></h2><p class="m" data-t="Редовна времена, без гаранције. Измене, празници и догађаји објављују се на Фејсбуку.|Regelmäßige Zeiten, ohne Gewähr. Änderungen, Feiertage und Veranstaltungen stehen auf Facebook."></p><div class="bs"><button class="b" data-go="vesti" data-t="Погледај вести|Aktuelles ansehen"></button></div>
+<div class="bs" id="flt" role="group" aria-label="Filter"><button class="b" data-f="all" data-t="Све|Alle"></button><button class="b s" data-f="g" data-t="Богослужења|Gottesdienste"></button><button class="b s" data-f="p" data-t="Хор и школа|Chor und Schule"></button></div>
+<div id="list"></div></section></main>
+
+<main id="v-kalender" class="v" hidden>
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px;text-align:center}
+.cal span{font-size:14px;color:var(--mut)}
+.cal button{height:52px;border:0;border-radius:10px;background:none;position:relative;padding:0;font-size:18px}
+.cal .f{background:var(--soft)}.cal .h{background:var(--wine);color:#fff;font-weight:700}
+.cal .t{box-shadow:inset 0 0 0 3px var(--gold)}.cal [aria-pressed=true]{outline:3px solid var(--link);outline-offset:-1px}
+.mh{display:flex;align-items:center;gap:8px;margin-top:14px}.mh h3{flex:1;text-align:center;font-size:23px}
+#day{margin-top:16px;padding:16px 18px;border-radius:16px;background:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:15px}.key i{display:inline-block;width:15px;height:15px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+select,input,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px}
+</style>
+<section><h2 data-t="Црквени календар|Kirchenkalender"></h2>
+<div class="mh"><button class="b s" id="prev" aria-label="Voriger Monat">‹</button><h3 id="mT"></h3><button class="b s" id="next" aria-label="Nächster Monat">›</button></div>
+<div class="cal" id="cal"></div>
+<div class="key"><span><i style="background:var(--wine)"></i><span data-t="Празник или слава|Feiertag oder Slava"></span></span><span><i style="background:var(--soft);border:1px solid var(--line)"></i><span data-t="Пост|Fastentag"></span></span><span><i style="border:3px solid var(--gold)"></i><span data-t="Данас|Heute"></span></span></div>
+<div id="day" aria-live="polite"></div></section>
+<style>#xmas{background:var(--soft);border-radius:18px;padding:20px;margin-top:24px}#xmas p{margin-top:8px}</style><div id="xmas"><h2 data-t="Божић, 7. јануар|Weihnachten, 7. Januar"></h2><p id="xD"></p><p data-t="Бадње вече је 6. јануара. Тачна времена богослужења парохија објављује на Фејсбуку.|Heiligabend (Badnje veče) ist am 6. Januar. Die genauen Gottesdienstzeiten gibt die Gemeinde auf Facebook bekannt."></p></div><section><h2 data-t="Ускоро у календару|Bald im Kalender"></h2><div id="soon"></div></section><section><p class="m" style="margin-top:14px" data-t="Календар је израчунат. За правила поста важи званични календар СПЦ.|Der Kalender ist berechnet. Für die genauen Fastenregeln gilt der offizielle Kalender der Kirche."></p></section></main>
+
+<main id="v-slava" class="v" hidden><section><h2><label for="slava" data-t="Моја слава|Meine Slava"></label></h2><p style="margin:8px 0 12px" data-t="Изаберите своју славу и видите колико дана је остало.|Wähle deine Slava und sieh, wie viele Tage es noch sind."></p><select id="slava"></select><p id="sO" style="margin-top:12px;font-size:19px;font-weight:700"></p>
+</section></main>
+
+<main id="v-vesti" class="v" hidden><section><h2 data-t="Вести|Neuigkeiten"></h2><div id="fbask" style="background:var(--soft);border-radius:18px;padding:20px;margin-top:14px"><p data-t="Овде се приказују објаве са Фејсбука. При томе Фејсбук добија податке о вама, на пример ИП адресу, и може да постави колачиће. Да ли се слажете?|Hier werden die Beiträge der Gemeinde von Facebook geladen. Dabei erhält Facebook Daten von dir, zum Beispiel deine IP-Adresse, und kann Cookies setzen. Einverstanden?"></p><div class="bs"><button class="b" id="fbyes" data-t="Да, увек прикажи|Ja, immer anzeigen"></button></div></div>
+<div id="fb" style="margin-top:14px"></div><button class="b s" id="fbno" hidden style="margin-top:10px" data-t="Више не приказуј|Nicht mehr anzeigen"></button>
+<div class="bs"><a class="b" href="https://de-de.facebook.com/SPC.Frankfurt/" target="_blank" rel="noopener">Facebook</a><a class="b s" href="https://www.instagram.com/crkvafrankfurt/" target="_blank" rel="noopener">Instagram</a><a class="b s" href="https://www.crkva-frankfurt.org/blog" target="_blank" rel="noopener">Website</a></div></section></main>
+
+
+
+<main id="v-gemeinde" class="v" hidden>
+<section><h2 data-t="Живот парохије|Gemeindeleben"></h2><div id="grp"></div></section>
+
+
+</main>
+
+<main id="v-anfrage" class="v" hidden>
+<style>form{display:grid;gap:14px;margin-top:14px}form label{font-weight:700;display:grid;gap:5px}form input,form select,form textarea{font-weight:400}#out{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:16px;margin-top:16px}</style>
+<section><h2 data-t="Свете тајне и обреди|Taufe, Hochzeit und mehr"></h2><p style="margin-top:8px" data-t="Крштења, венчања и освећења договарају се лично са свештеником.|Taufen, Trauungen und Ölweihen werden persönlich mit einem Priester vereinbart."></p></section>
+
+<section><h2 data-t="Упит|Anfrage"></h2><p style="margin-top:8px" data-t="Апликација саставља поруку, а ви је шаљете мејлом.|Die App schreibt die Nachricht, du schickst sie per E-Mail ab."></p>
+<form id="fm"><label><span data-t="Разлог|Anliegen"></span><select id="fK"><option value="0" data-t="Крштење|Taufe"></option><option value="1" data-t="Венчање|Hochzeit"></option><option value="2" data-t="Освећење за славу|Slava-Segnung"></option><option value="3" data-t="Парастос|Totengedenken (Parastos)"></option><option value="4" data-t="Разговор|Gespräch"></option></select></label>
+<label><span data-t="Име и презиме|Vor- und Nachname"></span><input id="fN" autocomplete="name" required></label>
+<label><span data-t="Жељени датум|Wunschtermin"></span><input id="fD" type="date"></label>
+<label><span data-t="Порука|Nachricht"></span><textarea id="fM" rows="3"></textarea></label>
+<button class="b" data-t="Састави поруку|Nachricht erstellen"></button></form>
+<div id="res" hidden><div id="out"></div><div class="bs"><a class="b" id="ml" data-t="Отвори мејл|E-Mail öffnen"></a><button class="b s" id="cp" data-t="Копирај|Kopieren"></button></div><p class="m" style="margin-top:10px">crkvafrankfurt@gmail.com</p></div></section>
+</main>
+
+<main id="v-kontakt" class="v" hidden><section><h2 data-t="Свештенство|Priester"></h2><div id="pr"></div></section></main>
+
+<main id="v-besuch" class="v" hidden><section><h2 data-t="Адреса|Adresse"></h2><p style="margin-top:8px;font-size:19px">Sondershausenstraße 51<br>60326 Frankfurt am Main<br><a href="tel:+496936700666">+49 69 367 006 66</a></p><div class="bs"><a class="b" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Sondershausenstra%C3%9Fe+51,+60326+Frankfurt+am+Main" data-t="Пут до храма|Route anzeigen"></a></div></section><section><h2 data-t="Посета храму|Die Kirche besuchen"></h2><p style="margin-top:8px" data-t="Храм и црквена продавница отворени су сваког дана од 9 до 18 часова. Ту су свеће, тамјан и иконе. Обиласци за групе могући су по договору, и на немачком.|Kirche und Kirchenladen sind täglich von 9 bis 18 Uhr geöffnet. Dort gibt es Kerzen, Weihrauch und Ikonen. Gruppenführungen sind nach Absprache möglich, auch auf Deutsch."></p></section></main>
+
+<div id="v-mehr" class="v" hidden><div class="tiles"><button data-go="spenden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20Q2 13 3 8q2-5 7-3l2 2 2-2q5-2 7 3 1 5-9 12z"/></svg><span data-t="Донације|Spenden"></span></button><button data-go="molitve"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5q-4-3-9-2v15q5-1 9 2 4-3 9-2V3q-5-1-9 2zM12 5v15"/></svg><span data-t="Молитве|Gebete"></span></button><button data-go="istorija"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v5M9.500 4h5M4 21V11l8-4 8 4v10M2 21h20M10 21v-5h4v5"/></svg><span data-t="Историја|Geschichte"></span></button><button data-go="galerija"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/><circle cx="16" cy="9" r="1.500"/></svg><span data-t="Галерија|Galerie"></span></button><button data-go="episkop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V9q0-6 5-7 5 1 5 7v12zM12 6v7M9.500 9h5M7 17h10"/></svg><span data-t="Митрополит|Bischof"></span></button><button data-go="prodavnica"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM9 8V6a3 3 0 016 0v2"/></svg><span data-t="Продавница|Laden"></span></button><button data-go="mreze"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-5 9 0 18M12 3q5 9 0 18"/></svg><span data-t="Фејсбук и сајт|Facebook, Web"></span></button><button data-go="beleske"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/></svg><span data-t="Упутство|Beim Besuch"></span></button><button data-go="impressum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v15H6zM14 2v5h5M9 12h7M9 16h7"/></svg><span data-t="Импресум|Impressum"></span></button></div></div>
+<main id="v-molitve" class="v" hidden><section><h2 data-t="Оче наш|Vaterunser"></h2><p style="margin-top:12px;font-size:20px;line-height:1.6" data-t="Оче наш који си на небесима, да се свети име Твоје, да дође царство Твоје, да буде воља Твоја и на земљи као на небу; хлеб наш насушни дај нам данас; и опрости нам дугове наше као што и ми опраштамо дужницима својим; и не уведи нас у искушење, но избави нас од злога. Амин.|Vater unser im Himmel, geheiligt werde dein Name. Dein Reich komme. Dein Wille geschehe, wie im Himmel, so auf Erden. Unser tägliches Brot gib uns heute. Und vergib uns unsere Schuld, wie auch wir vergeben unsern Schuldigern. Und führe uns nicht in Versuchung, sondern erlöse uns von dem Bösen. Amen."></p></section></main>
+<main id="v-istorija" class="v" hidden><section><h2 data-t="Историја парохије|Geschichte der Gemeinde"></h2><div class="row"><div class="d" style="width:66px"><b>1964</b></div><div data-t="Основана парохија, са седиштем у Дармштату|Gründung der Gemeinde mit Sitz in Darmstadt"></div></div><div class="row"><div class="d" style="width:66px"><b>1976</b></div><div data-t="Капела Светог Луке на Бетовенплацу|Kapelle des heiligen Lukas am Beethovenplatz"></div></div><div class="row"><div class="d" style="width:66px"><b>1987</b></div><div data-t="Живот парохије прелази у Франкфурт|Das Gemeindeleben zieht nach Frankfurt"></div></div><div class="row"><div class="d" style="width:66px"><b>1998</b></div><div data-t="Основан хор „Свети Василије Острошки“|Gründung des Chors „Sveti Vasilije Ostroški“"></div></div><div class="row"><div class="d" style="width:66px"><b>2012</b></div><div data-t="Куповина данашњег храма у Галусу|Kauf der heutigen Kirche im Gallus"></div></div><div class="row"><div class="d" style="width:66px"><b>2025</b></div><div data-t="Велико освећење храма, 27. априла|Große Weihe der Kirche am 27. April"></div></div></section></main>
+<main id="v-galerija" class="v" hidden><section><h2 data-t="Галерија|Galerie"></h2><img src="ikona.jpg" alt="Fresko der Auferstehung Christi" style="width:100%;border-radius:16px;margin-top:14px;display:block"><p style="margin-top:10px" data-t="Васкрсење Христово|Auferstehung Christi"></p><img src="ikonostas.jpg" alt="Innenraum der Kirche mit Ikonostase und Kronleuchter" style="width:100%;border-radius:16px;margin-top:22px;display:block"><p style="margin-top:10px" data-t="Иконостас и полијелеј|Ikonostase und Kronleuchter"></p></section></main>
+<main id="v-episkop" class="v" hidden><section><h2 data-t="Митрополит Григорије|Metropolit Grigorije"></h2><p style="margin-top:10px" data-t="Рођен 1967. године у Варешу. Замонашен је 1992. у манастиру Острог, а од 1999. био је епископ у Херцеговини. За Немачку је изабран 2018. године.|Geboren 1967 in Vareš. 1992 wurde er im Kloster Ostrog Mönch, ab 1999 war er Bischof in der Herzegowina. Seit 2018 ist er für Deutschland zuständig."></p></section></main>
+<main id="v-prodavnica" class="v" hidden><section><h2 data-t="Црквена продавница|Kirchenladen"></h2><p style="margin-top:10px" data-t="Отворено сваког дана од 9 до 18 часова. Свеће, тамјан, брикети и иконе.|Täglich von 9 bis 18 Uhr geöffnet. Kerzen, Weihrauch, Briketts und Ikonen."></p></section></main>
+<main id="v-mreze" class="v" hidden><section><h2 data-t="Пратите нас|Folgt uns"></h2><div class="bs"><a class="b" href="https://de-de.facebook.com/SPC.Frankfurt/" target="_blank" rel="noopener">Facebook</a><a class="b" href="https://www.instagram.com/crkvafrankfurt/" target="_blank" rel="noopener">Instagram</a><a class="b s" href="https://www.crkva-frankfurt.org/" target="_blank" rel="noopener">crkva-frankfurt.org</a></div></section></main>
+<main id="v-beleske" class="v" hidden><section><h2 data-t="Први пут у храму|Zum ersten Mal in der Kirche"></h2><p style="margin-top:10px" data-t="Овде парохија може да објасни ток литургије, паљење свећа и понашање у храму.|Hier kann die Gemeinde erklären, wie eine Liturgie abläuft, wie man Kerzen anzündet und worauf man achtet."></p></section></main>
+<main id="v-impressum" class="v" hidden><section><h2 data-t="Импресум и заштита података|Impressum und Datenschutz"></h2><p style="margin-top:10px" data-t="Ове податке доставља парохија пре објављивања апликације.|Diese Angaben liefert die Gemeinde, bevor die App veröffentlicht wird."></p></section></main>
+<main id="v-spenden" class="v" hidden><section><h2 data-t="Подржите храм|Die Kirche unterstützen"></h2><p style="margin-top:8px" data-t="Подаци за донације биће додати када их парохија достави.|Die Spendendaten kommen hierher, sobald die Gemeinde sie liefert."></p></section></main>
+
+
+
+
+<script>
+{
+const $=i=>document.getElementById(i),A=s=>[...document.querySelectorAll(s)];
+const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let L=get('lang','de'),F='all';
+const map=Object.fromEntries('а a,б b,в v,г g,д d,ђ đ,е e,ж ž,з z,и i,ј j,к k,л l,љ lj,м m,н n,њ nj,о o,п p,р r,с s,т t,ћ ć,у u,ф f,х h,ц c,ч č,џ dž,ш š'.split(',').map(x=>x.split(' ')));
+const lat=s=>s.replace(/[\u0400-\u04ff]/g,c=>{const l=c.toLowerCase(),r=map[l]||c;return c===l?r:r[0].toUpperCase()+r.slice(1)});
+const T=s=>{const[a,b]=s.split('|');return L==='de'?b:L==='lat'?lat(a):a};
+const DAY=['недеља|Sonntag','понедељак|Montag','уторак|Dienstag','среда|Mittwoch','четвртак|Donnerstag','петак|Freitag','субота|Samstag'];
+const MON=['јануар|Januar','фебруар|Februar','март|März','април|April','мај|Mai','јун|Juni','јул|Juli','август|August','септембар|September','октобар|Oktober','новембар|November','децембар|Dezember'];
+const D=(y,m,d)=>new Date(y,m-1,d),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),same=(a,b)=>a.toDateString()===b.toDateString();
+const diff=(a,b)=>Math.round((Date.UTC(a.getFullYear(),a.getMonth(),a.getDate())-Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()))/864e5);
+const today=()=>add(new Date(),0),dt=d=>`${d.getDate()}. ${T(MON[d.getMonth()])}`;
+const easter=y=>{const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,m=Math.floor((d+e+114)/31);return D(y,m,(d+e+114)%31+1+13)};
+// Monat, Tag (gregorianisch), Name, 1 = als Slava wählbar
+const FIX=[[1,6,'Бадњи дан|Heiligabend (Badnji dan)'],[1,7,'Божић|Weihnachten (Božić)'],[1,8,'Сабор Пресвете Богородице|Versammlung der Gottesmutter'],[1,9,'Свети Стефан|Heiliger Stefan (Stevanjdan)',1],[1,14,'Свети Василије Велики|Heiliger Basilius der Große',1],[1,19,'Богојављење|Taufe Christi (Bogojavljenje)'],[1,20,'Свети Јован Крститељ|Johannes der Täufer (Jovanjdan)',1],[1,27,'Свети Сава|Heiliger Sava (Savindan)',1],[2,12,'Света Три јерарха|Drei Hierarchen',1],[2,14,'Свети Трифун|Heiliger Trifun',1],[2,15,'Сретење Господње|Darstellung des Herrn (Sretenje)'],[4,7,'Благовести|Verkündigung (Blagovesti)'],[5,6,'Ђурђевдан|Heiliger Georg (Đurđevdan)',1],[5,12,'Свети Василије Острошки|Heiliger Vasilije von Ostrog',1],[5,24,'Свети Ћирило и Методије|Heilige Kyrill und Method'],[6,28,'Видовдан|Vidovdan'],[7,7,'Ивањдан|Geburt Johannes des Täufers (Ivanjdan)',1],[7,12,'Петровдан|Heilige Petrus und Paulus (Petrovdan)',1],[8,2,'Илиндан|Heiliger Elija (Ilindan)',1],[8,19,'Преображење|Verklärung Christi (Preobraženje)'],[8,28,'Велика Госпојина|Entschlafung der Gottesmutter (Velika Gospojina)',1],[9,11,'Усековање|Enthauptung Johannes des Täufers'],[9,21,'Мала Госпојина|Geburt der Gottesmutter (Mala Gospojina)',1],[9,27,'Крстовдан|Kreuzerhöhung (Krstovdan)'],[10,12,'Михољдан|Heiliger Kyriakos (Miholjdan)',1],[10,14,'Покров Пресвете Богородице|Schutz der Gottesmutter (Pokrov)'],[10,19,'Томиндан|Heiliger Apostel Thomas (Tomindan)',1],[10,27,'Света Петка|Heilige Petka (Petkovdan)',1],[10,31,'Лучиндан|Heiliger Lukas (Lučindan)',1],[11,8,'Митровдан|Heiliger Demetrius (Mitrovdan)',1],[11,14,'Свети Козма и Дамјан – Врачи|Heilige Kosmas und Damian (Vračevi)',1],[11,16,'Ђурђиц|Heiliger Georg (Đurđic)',1],[11,21,'Аранђеловдан|Erzengel Michael (Aranđelovdan)',1],[12,4,'Ваведење|Tempelgang der Gottesmutter (Vavedenje)'],[12,13,'Свети Андреј Првозвани|Heiliger Apostel Andreas',1],[12,17,'Света Варвара|Heilige Barbara',1],[12,19,'Никољдан|Heiliger Nikolaus (Nikoljdan)',1]];
+const MOV=[[-7,'Цвети|Palmsonntag (Cveti)'],[-2,'Велики петак|Karfreitag'],[-57,'Задушнице|Totengedenken (Zadušnice)'],[-8,'Лазарева субота|Lazarus-Samstag (Vrbica)'],[0,'Васкрс|Ostern (Vaskrs)'],[7,'Томина недеља, храмовна слава|Thomassonntag, Slava unserer Kirche'],[48,'Задушнице|Totengedenken (Zadušnice)'],[1,'Васкрсни понедељак|Ostermontag'],[39,'Спасовдан|Christi Himmelfahrt (Spasovdan)'],[49,'Духови – Тројице|Pfingsten (Duhovi)']];
+const feasts=d=>{const r=FIX.filter(f=>f[0]===d.getMonth()+1&&f[1]===d.getDate()).map(f=>f[2]),n=diff(d,easter(d.getFullYear()));MOV.forEach(m=>m[0]===n&&r.push(m[1]));
+ [[10,12],[11,8]].forEach(([m,g])=>{const k=diff(D(d.getFullYear(),m,g),d);if(d.getDay()===6&&k>0&&k<8)r.push('Задушнице|Totengedenken (Zadušnice)')});
+ const c=D(d.getFullYear()+(d.getMonth()>5?1:0),1,7),k=diff(c,d);if(d.getDay()===0&&k>0&&k<22)r.push(k<8?'Оци|Oci, Sonntag der Väter':k<15?'Материце|Materice, Sonntag der Mütter':'Детињци|Detinjci, Sonntag der Kinder');return r};
+const fast=d=>{const y=d.getFullYear(),x=(d.getMonth()+1)*100+d.getDate(),n=diff(d,easter(y));
+ if(x>=1128||x<=106)return'Божићни пост|Weihnachtsfasten';if(n>=-48&&n<0)return'Велики пост|Große Fastenzeit';if(n>=57&&x<=711)return'Петровски пост|Apostelfasten';if(x>=814&&x<=827)return'Госпојински пост|Fasten zur Entschlafung der Gottesmutter';
+ if(x===118||x===911||x===927)return'Једнодневни пост|Einzelner Fastentag';
+ if((x>=107&&x<=117)||(n>=-69&&n<=-63)||(n>=-55&&n<=-49)||(n>=0&&n<=6)||(n>=50&&n<=56))return'';
+ return[3,5].includes(d.getDay())?'Пост средом и петком|Fasten am Mittwoch und Freitag':''};
+// Regelmäßige Termine: Wochentag, Uhrzeit, Titel, Art
+const REG=[[0,10,0,'Света литургија|Göttliche Liturgie','g'],[6,18,0,'Вечерње богослужење|Abendgottesdienst','g'],[2,19,0,'Проба хора|Chorprobe','p'],[6,10,0,'Дечји хор|Kinderchor','p'],[6,11,15,'Веронаука, затим српска школа|Religionsunterricht, danach Serbischschule','p']];
+const events=n=>{const r=[],t=today();for(let i=0;i<n;i++){const d=add(t,i),x=(d.getMonth()+1)*100+d.getDate();
+ if(x===106)r.push({d,t:'Бадње вече|Heiligabend (Badnje veče)',k:'g'});if(x===107)r.push({d,t:'Божићна литургија|Weihnachtsliturgie',k:'g'});
+ REG.filter(e=>e[0]===d.getDay()).sort((a,b)=>a[1]-b[1]).forEach(e=>r.push({d,at:new Date(d.getFullYear(),d.getMonth(),d.getDate(),e[1],e[2]),t:e[3],k:e[4]}))}return r};
+const hm=a=>a.getHours()+':'+String(a.getMinutes()).padStart(2,'0')+(L==='de'?' Uhr':'');
+const left=n=>n<=0?T('данас|heute'):n===1?T('сутра|morgen'):L==='de'?`in ${n} Tagen`:T('за|')+` ${n} `+T(n%10===1&&n%100!==11?'дан|':'дана|');
+const row=(d,h,s)=>`<div class="row"><div class="d"><b>${d.getDate()}</b>${T(MON[d.getMonth()]).slice(0,3)}</div><div><h3>${h}</h3><p class="m">${s}</p></div></div>`;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const GR=[['Хор „Свети Василије Острошки“|Chor „Sveti Vasilije Ostroški“','Уторком 19–21 ч. Води Далила Ђеновић.|Dienstags 19 bis 21 Uhr. Leitung: Dalila Đenović.'],['Дечји хор|Kinderchor','Суботом 10–11 ч. Води Марија Милосављевић.|Samstags 10 bis 11 Uhr. Leitung: Marija Milosavljević.'],['Веронаука|Religionsunterricht','За децу и одрасле, суботом 11:15–11:45, осим у време распуста. Води Синиша Дражић.|Für Kinder und Erwachsene, samstags 11:15 bis 11:45 Uhr, außer in den Schulferien. Lehrer: Siniša Dražić.'],['Српска школа|Serbischschule','Суботом после веронауке. Води Тања Недељковић.|Samstags nach dem Religionsunterricht. Lehrerin: Tanja Nedeljković.']];
+const PR=[['Симон Туркић|Simon Turkić','протојереј-ставрофор|Erzpriester-Stavrophor'],['Слободан Тијанић|Slobodan Tijanić','протојереј-ставрофор|Erzpriester-Stavrophor'],['Недјељко Ђокић|Nedjeljko Đokić','јереј|Priester'],['Александар Марковић|Aleksandar Marković','јереј|Priester']];
+// Beispielbeiträge: Tage zurück, Titel, Text, Bild. Später kommen sie von der Facebook-Seite.
+const PO=[[0,'Припрема за Божић|Vorbereitung auf Weihnachten','Распоред божићних богослужења објављујемо ускоро. Радујемо се заједничком слављу.|Die Zeiten der Weihnachtsgottesdienste geben wir bald bekannt. Wir freuen uns auf das gemeinsame Fest.','<rect width="640" height="300" fill="#4a0b22"/><circle cx="320" cy="150" r="125" fill="#7a1230"/><circle cx="320" cy="150" r="78" fill="#a32743"/><path d="M296 120h48v150h-48z" fill="#fff1e6"/><path d="M326 120h18v150h-18z" fill="#ecc9bd"/><path d="M320 120v-14" stroke="#2a0d16" stroke-width="4"/><path d="M320 38q32 42 0 72q-32-30 0-72z" fill="#e9b949"/><path d="M320 66q14 22 0 40q-14-18 0-40z" fill="#fff6d8"/><g fill="none" stroke="#c98a3a" stroke-width="7" stroke-linecap="round"><path d="M150 270q30-90 90-130M205 270q0-70-40-120M490 270q-30-90-90-130M435 270q0-70 40-120"/></g><g fill="#b5702c"><ellipse cx="240" cy="136" rx="20" ry="11" transform="rotate(-35 240 136)"/><ellipse cx="163" cy="146" rx="20" ry="11" transform="rotate(50 163 146)"/><ellipse cx="185" cy="196" rx="20" ry="11" transform="rotate(-50 185 196)"/><ellipse cx="400" cy="136" rx="20" ry="11" transform="rotate(35 400 136)"/><ellipse cx="477" cy="146" rx="20" ry="11" transform="rotate(-50 477 146)"/><ellipse cx="455" cy="196" rx="20" ry="11" transform="rotate(50 455 196)"/></g><path d="M0 262h640v38H0z" fill="#fff"/>'],
+[3,'Дечји хор тражи нове гласове|Der Kinderchor sucht neue Stimmen','Пробе су суботом од 10 до 11 часова. Дођите и певајте са нама!|Geprobt wird samstags von 10 bis 11 Uhr. Kommt vorbei und singt mit!','<rect width="640" height="300" fill="#e9b949"/><path d="M0 235h640v65H0z" fill="#c08f2a"/>'+[[150,'#7a1230','#5b3220'],[265,'#a32743','#2a1712'],[380,'#7a1230','#8a5a2b'],[495,'#a32743','#3b2016']].map(([x,c,h])=>`<g transform="translate(${x} 0)"><path d="M-46 270q0-92 46-92t46 92z" fill="${c}"/><circle cy="142" r="36" fill="#f3c9ac"/><path d="M-38 142q-2-44 38-44t38 44q-14-22-38-22t-38 22z" fill="${h}"/><circle cx="-12" cy="142" r="3.5" fill="#2a0d16"/><circle cx="12" cy="142" r="3.5" fill="#2a0d16"/><ellipse cy="159" rx="7" ry="8" fill="#7a1230"/><path d="M-32 212L0 204l32 8v34l-32-8-32 8z" fill="#fff"/><path d="M0 204v34" stroke="#ecc9bd" stroke-width="3"/></g>`).join('')+'<g fill="#7a1230"><path d="M85 95v-48l34-9v45h-6v-36l-22 6v42z"/><ellipse cx="82" cy="95" rx="10" ry="8"/><ellipse cx="110" cy="84" rx="10" ry="8"/><path d="M560 88V42h6v46z"/><ellipse cx="557" cy="88" rx="10" ry="8"/></g>']];
+let cur=D(today().getFullYear(),today().getMonth()+1,1),sel=today();
+const cal=()=>{$('mT').textContent=cap(T(MON[cur.getMonth()]))+' '+cur.getFullYear();
+ let h=[1,2,3,4,5,6,0].map(i=>`<span>${T(DAY[i]).slice(0,L==='de'?2:3)}</span>`).join('')+'<i></i>'.repeat((cur.getDay()+6)%7);
+ for(let d=cur;d.getMonth()===cur.getMonth();d=add(d,1))h+=`<button data-d="${d.getDate()}" aria-pressed="${same(d,sel)}" class="${feasts(d).length?'h':fast(d)?'f':''} ${same(d,today())?'t':''}">${d.getDate()}</button>`;
+ $('cal').innerHTML=h;const f=feasts(sel),p=fast(sel),j=add(sel,-13);
+ $('day').innerHTML=`<h3>${cap(T(DAY[sel.getDay()]))}, ${dt(sel)}</h3><p class="m">${T('По старом календару|Julianischer Kalender')}: ${dt(j)}</p>${f.map(x=>`<p style="font-weight:700;margin-top:8px">${T(x)}</p>`).join('')}<p style="margin-top:8px">${p?T(p):T('Нема поста|Kein Fasten')}</p>`};
+const slava=()=>{const s=$('slava').value;put('slava',s);$('kS').textContent='';if(!s){$('sO').textContent='';return}const f=FIX.find(x=>x[0]+'-'+x[1]===s);if(!f){$('sO').textContent='';return}let d=D(today().getFullYear(),f[0],f[1]);if(d<today())d=D(d.getFullYear()+1,f[0],f[1]);$('kS').textContent=left(diff(d,today()));$('sO').textContent=`${cap(T(DAY[d.getDay()]))}, ${dt(d)} ${d.getFullYear()}, ${left(diff(d,today()))}`};
+const list=()=>{$('list').innerHTML=events(21).filter(e=>!e.at||e.at>new Date()).filter(e=>F==='all'||e.k===F).map(e=>row(e.d,T(e.t),`${cap(T(DAY[e.d.getDay()]))}, ${e.at?hm(e.at):T('време на Фејсбуку|Uhrzeit siehe Facebook')}`)).join('');A('#flt button').forEach(b=>{b.classList.toggle('s',b.dataset.f!==F);b.setAttribute('aria-pressed',b.dataset.f===F)})};
+const draw=()=>{document.documentElement.lang=L==='de'?'de':L==='lat'?'sr-Latn':'sr';A('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));A('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+ const now=new Date(),n=events(15).find(e=>e.k==='g'&&(e.at?e.at>now:true));$('nT').textContent=T(n.t);$('nW').textContent=`${cap(T(DAY[n.d.getDay()]))}, ${dt(n.d)}, ${n.at?hm(n.at):T('време на Фејсбуку|Uhrzeit siehe Facebook')}`;$('nC').textContent=cap(left(diff(n.d,today())));
+ let x=D(now.getFullYear(),1,7);if(x<today())x=D(now.getFullYear()+1,1,7);const k=diff(x,today());$('xD').textContent=cap(left(k));$('xmas').hidden=k>40;
+ let s='',c=0;for(let i=0;i<120&&c<4;i++){const d=add(today(),i);for(const f of feasts(d)){if(c++<4)s+=row(d,T(f),cap(left(i)))}}$('soon').innerHTML=s;
+ $('kT').textContent=n.at?T(DAY[n.d.getDay()]).slice(0,L==='de'?2:3)+' '+hm(n.at):cap(left(diff(n.d,today())));$('kK').textContent=fast(today())?T('Данас пост|Heute Fasten'):'';
+ $('grp').innerHTML=GR.map(g=>`<div class="row"><div><h3>${T(g[0])}</h3><p>${T(g[1])}</p></div></div>`).join('');
+ $('pr').innerHTML=PR.map(p=>`<div class="row"><div><h3>${T(p[0])}</h3><p class="m">${T(p[1])}</p></div></div>`).join('')+`<p style="margin-top:18px">${T('Свештенике можете добити преко парохије:|Die Priester erreichst du über die Gemeinde:')}<br><b>+49 69 367 006 66</b></p><div class="bs"><a class="b" href="tel:+496936700666">${T('Позови|Anrufen')}</a></div>`;
+ const v=$('slava').value||get('slava','');$('slava').innerHTML=`<option value="">${T('Изаберите|Bitte wählen')}</option>`+FIX.map(f=>f[3]?`<option value="${f[0]}-${f[1]}">${T(f[2])}</option>`:'').join('');$('slava').value=v;slava();list();cal()};
+const NAME='Храм Васкрсења Господњег|Auferstehungskirche Frankfurt';
+const go=v=>{if(!$('v-'+v))v='start';A('.v').forEach(e=>e.hidden=e.id!=='v-'+v);const b=document.querySelector(`.tiles [data-go="${v}"] span`);$('ttl').dataset.t=b?b.dataset.t:NAME;$('ttl').textContent=T($('ttl').dataset.t);$('back').hidden=!b;scrollTo(0,0);fb()};
+$('back').onclick=()=>{const v=A('.v').find(e=>!e.hidden).id.slice(2),z=v!=='mehr'&&document.querySelector(`#v-mehr [data-go="${v}"]`)?'mehr':'start';location.hash=z;go(z)};
+A('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go;go(b.dataset.go)});addEventListener('hashchange',()=>go(location.hash.slice(1)));
+A('#lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;put('lang',L);$('res').hidden=true;draw()});
+A('#flt button').forEach(b=>b.onclick=()=>{F=b.dataset.f;list()});
+$('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=D(cur.getFullYear(),cur.getMonth()+1,+b.dataset.d);cal()}};
+$('prev').onclick=()=>{cur=D(cur.getFullYear(),cur.getMonth(),1);sel=cur;cal()};$('next').onclick=()=>{cur=D(cur.getFullYear(),cur.getMonth()+2,1);sel=cur;cal()};
+$('slava').onchange=slava;
+$('fm').onsubmit=e=>{e.preventDefault();const k=$('fK').selectedOptions[0].textContent,w=$('fD').value?dt(new Date($('fD').value+'T12:00'))+' '+$('fD').value.slice(0,4):'';
+ const m=[T('Помаже Бог,|Guten Tag,'),'',T('обраћам се због следећег|ich melde mich wegen')+': '+k+'.',w&&T('Жељени датум|Wunschtermin')+': '+w,$('fM').value,'',T('Срдачан поздрав|Viele Grüße'),$('fN').value].filter((x,i)=>x||i===1||i===5).join('\n');
+ $('out').textContent=m;$('ml').href='mailto:crkvafrankfurt@gmail.com?subject='+encodeURIComponent(k)+'&body='+encodeURIComponent(m);$('res').hidden=false;$('res').scrollIntoView({block:'nearest'})};
+$('cp').onclick=()=>navigator.clipboard.writeText($('out').textContent).then(()=>$('cp').textContent=T('Копирано|Kopiert')).catch(()=>{});
+// Facebook-Fenster, erst nach Zustimmung
+const FB='https://www.facebook.com/SPC.Frankfurt/';
+const fb=()=>{const on=get('fb','')==='1',vis=!$('v-vesti').hidden;$('fbask').hidden=on;$('fbno').hidden=!on;if(!on){$('fb').innerHTML='';return}if(!vis||$('fb').firstChild)return;const w=Math.max(280,Math.min(500,$('fb').clientWidth)),f=document.createElement('iframe');f.title='Facebook';f.width=w;f.height=900;f.style.cssText='border:0;display:block;margin:auto;max-width:100%';f.allow='encrypted-media';f.src='https://www.facebook.com/plugins/page.php?href='+encodeURIComponent(FB)+'&tabs=timeline&width='+w+'&height=900&small_header=true&adapt_container_width=true&locale='+(L==='de'?'de_DE':'sr_RS');$('fb').append(f)};
+$('fbyes').onclick=()=>{put('fb','1');fb();if($('fbask').hidden===false){$('fbask').hidden=true}};$('fbno').onclick=()=>{put('fb','');fb()};
+draw();go(location.hash.slice(1)||'start');
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
