@@ -513,8 +513,8 @@ $('fm').onsubmit=e=>{e.preventDefault();const k=$('fK').selectedOptions[0].textC
  $('out').textContent=m;$('ml').href='mailto:crkvafrankfurt@gmail.com?subject='+encodeURIComponent(k)+'&body='+encodeURIComponent(m);$('res').hidden=false;$('res').scrollIntoView({block:'nearest'})};
 $('cp').onclick=()=>navigator.clipboard.writeText($('out').textContent).then(()=>$('cp').textContent=T('Копирано|Kopiert')).catch(()=>{});
 // Facebook-Fenster, erst nach Zustimmung
-const FB='https://www.facebook.com/SPC.Frankfurt/';
-const mk=(el,h)=>{if(el.firstChild)return;const w=Math.max(280,Math.min(500,el.clientWidth)),f=document.createElement('iframe');f.title='Facebook';f.width=w;f.height=h;f.style.cssText='border:0;display:block;margin:auto;max-width:100%';f.allow='encrypted-media';/* ohne escape-sandbox: Links sollen im Browser bleiben statt in der Facebook-App */f.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-forms');f.src='https://www.facebook.com/plugins/page.php?href='+encodeURIComponent(FB)+'&tabs=timeline&width='+w+'&height='+h+'&small_header=true&hide_cover='+(h<900)+'&adapt_container_width=true&locale='+(L==='de'?'de_DE':L==='en'?'en_US':'sr_RS');el.append(f)};
+const FB='https://www.facebook.com/SPC.Frankfurt';
+const mk=(el,h)=>{if(el.firstChild)return;const w=Math.max(280,Math.min(500,el.clientWidth)),f=document.createElement('iframe');f.title='Facebook';f.width=w;f.height=h;f.style.cssText='border:0;display:block;margin:auto;max-width:100%';f.allow='encrypted-media';f.src='https://www.facebook.com/plugins/page.php?href='+encodeURIComponent(FB)+'&tabs=timeline&width='+w+'&height='+h+'&small_header=true&hide_cover='+(h<900)+'&adapt_container_width=true&locale='+(L==='de'?'de_DE':L==='en'?'en_US':'sr_RS');el.append(f)};
 let near=false;
 const fb=()=>{const on=get('fb','')==='1';$('fbh1').hidden=on;$('fbno').hidden=!on;if(!on){$('fbh').innerHTML='';return}if(near&&!$('v-start').hidden)mk($('fbh'),680)};
 // Startbildschirm: erst laden, wenn man nach unten wischt
@@ -533,7 +533,7 @@ $('insN').onclick=()=>{put('insN',String(Date.now()));ins(false)};$('insM').oncl
 $('insY').onclick=async()=>{const d=dip;if(!d)return;dip=null;ins(false);d.prompt();try{const c=await d.userChoice;if(c&&c.outcome==='dismissed')put('insN',String(Date.now()))}catch{}};
 $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
-const VER='2026-12-23-1';
+const VER='2026-12-23-2';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();go(location.hash.slice(1)||'start');
