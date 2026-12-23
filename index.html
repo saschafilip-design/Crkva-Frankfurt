@@ -333,6 +333,10 @@ const EN={"Möchtest du mehr sehen?":"Want to see more?","Facebook öffnen":"Ope
 "Den Saal im Untergeschoss haben Freiwillige in rund zweieinhalb Jahren ausgebaut.": "Volunteers spent about two and a half years building the hall in the basement.",
 "Quellen: Website der Gemeinde, Wikipedia, Evangelisches Frankfurt, orthodoxnews.de. Die Gemeinde muss den Text noch prüfen.": "Sources: parish website, Wikipedia, Evangelisches Frankfurt, orthodoxnews.de. The parish still needs to check this text.",
 "Metropolit": "Metropolitan",
+"Teilen": "Share",
+"Mehr anzeigen": "View More",
+"Zum Home-Bildschirm": "Add to Home Screen",
+"Hinzufügen": "Add",
 "Göttliche Liturgie": "Divine Liturgy",
 "Abendgottesdienst": "Evening service",
 "Heiligabend (Badnje veče)": "Christmas Eve (Badnje veče)",
@@ -593,7 +597,7 @@ $('fbno').onclick=()=>{put('fb','');fb()};
 // Installieren: Android mit Knopf, iPhone und eingebaute Browser mit Anleitung
 let dip=null;const ua=navigator.userAgent,inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inapp=/FBAN|FBAV|FB_IAB|Instagram/.test(ua),andr=/Android/.test(ua);
 // iPhone-Anleitung mit Symbolen. Wo „Teilen“ steckt: Safari 27 hinter drei Strichen, Safari 26 hinter drei Punkten, sonst direkt sichtbar.
-// Die Knöpfe heißen so, wie das iPhone eingestellt ist, nicht wie die App (iOS gibt es nicht auf Serbisch).
+// Überschriften in der Sprache der App; im gezeichneten iPhone stehen die Wörter so, wie das iPhone eingestellt ist.
 const IC={b:'<path d="M9 7V4h7l4 4v9h-5M4 8h7l4 4v9H4z"/>',l:'<path d="M6 3h12v18l-6-5-6 5z"/>',g:'<circle cx="6.500" cy="13" r="4"/><circle cx="17.500" cy="13" r="4"/><path d="M10.500 12q1.500-1.500 3 0"/>',c:'<path d="M5 9l7 7 7-7"/>',m:'<path d="M4 7h16M4 12h16M4 17h9"/>',d:'<g fill="currentColor"><circle cx="5" cy="12" r="1.600"/><circle cx="12" cy="12" r="1.600"/><circle cx="19" cy="12" r="1.600"/></g>',s:'<path d="M8 10H5v11h14V10h-3M12 15V3M8 6.500L12 2.500l4 4"/>',h:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>'};
 let iosX=0;const iosW=()=>{const n=navigator.language.slice(0,2);return n==='en'?['Share','Add to Home Screen','Add','View More']:/hr|bs/.test(n)?['Podijeli','Dodaj na početni zaslon','Dodaj','Prikaži više']:['Teilen','Zum Home-Bildschirm','Hinzufügen','Mehr anzeigen']},
  iosV=()=>!ios?27:/CriOS|FxiOS|EdgiOS|OPT\//.test(ua)||!/iPhone|iPod/.test(ua)?0:+(/Version\/(\d+)/.exec(ua)||[])[1]||0;
@@ -629,7 +633,7 @@ const ipBild=()=>{const br=ipM||ipE(),chr=br==='c',v=chr?0:br==='s'&&ipE()!=='s'
  chrL='<path d="M6 78V42Q6 6 42 6h216q36 0 36 36v36z" fill="#35363a"/><rect x="54" y="26" width="190" height="38" rx="19" fill="#5f6368"/>'+bal(94,41,110)+wi('s',21,32,25)+wi('d',255,33,24)+'<path d="M6 376h288v22q0 36-36 36H42q-36 0-36-36z" fill="#35363a"/><g fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M48 404H32M39 397l-7 7 7 7M150 396v16M142 404h16M204 396h15v15h-15z"/><path d="M88 404h16M97 397l7 7-7 7" opacity=".4"/></g>',
  chrM=matt+'<path d="M6 60q0-16 30-16h228q30 0 30 16v338q0 36-36 36H42q-36 0-36-36z" fill="#1c1c1e"/>'+kopf(54)+kreise(128,20)+wi('b',40,117)+wi('c',238,117).replace('<svg','<svg transform="rotate(180 249 128)"')+[0,1,2,3].map(i=>bal(33+i*66,154,36)).join('')+'<rect x="18" y="172" width="264" height="126" rx="22" fill="#48484b"/>'+['Zu Lesezeichen hinzufügen','QR-Code erstellen','Auf Seite suchen','Drucken'].map((t,i)=>rz(0,t,36,197+i*29,0)).join('')+'<path d="M18 332q0-22 22-22h220q22 0 22 22v88H18z" fill="#48484b"/>'+rz('h',w[1],36,341,242,1)+rz(0,'Zu neuer Schnellnotiz …',36,378,0)+rz(0,'Finde Produkte …',36,411,0),
  ende=`<rect x="6" y="6" width="288" height="428" rx="36" fill="#34506e"/>`+[...Array(11)].map((_,i)=>`<rect x="${28+i%4*65}" y="${60+(i/4|0)*88}" width="50" height="50" rx="12" fill="#ffffff38"/>`).join('')+`<image href="symbol-192.png" x="212" y="222" width="72" height="72"/><path d="M118 352l22 22 44-46" fill="none" stroke="#8fe39a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`;
- ipS=[...(v>25?[{t:T(v>26?'Доле на три цртице|Unten auf die drei Striche':'Доле на три тачке|Unten auf die drei Punkte'),b:leiste,f:v>26?[93,398]:[266,398]},{t:`„${w[0]}“`,b:menue,f:[83,176]}]:[chr?{t:T('Горе лево|Oben links'),b:chrL,f:[34,45]}:{t:`„${w[0]}“`,b:leiste,f:[150,398]}]),...(v&&v<26?[]:[{t:`„${w[3]}“`,b:mehr,f:[249,chr?280:342]}]),{t:`„${w[1]}“`,b:chr?chrM:liste,f:[47,chr?335:387]},{t:`„${w[2]}“`,b:letzt,f:[282-kb/2,76]},{t:T('Готово!|Fertig!'),b:ende,f:[250,260]}];
+ ipS=[...(v>25?[{t:T(v>26?'Доле на три цртице|Unten auf die drei Striche':'Доле на три тачке|Unten auf die drei Punkte'),b:leiste,f:v>26?[93,398]:[266,398]},{t:T('Подели|Teilen'),b:menue,f:[83,176]}]:[chr?{t:T('Горе лево|Oben links'),b:chrL,f:[34,45]}:{t:T('Подели|Teilen'),b:leiste,f:[150,398]}]),...(v&&v<26?[]:[{t:T('Прикажи више|Mehr anzeigen'),b:mehr,f:[249,chr?280:342]}]),{t:T('Додај на почетни екран|Zum Home-Bildschirm'),b:chr?chrM:liste,f:[47,chr?335:387]},{t:T('Додај|Hinzufügen'),b:letzt,f:[282-kb/2,76]},{t:T('Готово!|Fertig!'),b:ende,f:[250,260]}];
  $('ipl').innerHTML=app+ipS.map(x=>`<g class="sz">${x.b}</g>`).join('')+'<rect x="4" y="4" width="292" height="432" rx="38" fill="none" stroke="#1c1c1e" stroke-width="7"/><g id="ipF"><g><circle r="21" fill="#c8102e" opacity=".28"/><circle r="21" fill="none" stroke="#c8102e" stroke-width="4"/></g></g>';
  $('ipP').innerHTML=ipS.map(()=>'<i></i>').join('');iosS();const pf=ios&&!inapp&&!inst&&iosX&&br===ipE();A('#ipB button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===br));$('ipA').hidden=!pf;$('ipA').innerHTML=pf?`<svg style="left:${iosX}%" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg>`:'';ipZeig(0);ipLauf()};
 // Von Hand: wischen, Pfeile, Punkte oder Tippen. Danach läuft es nicht mehr von selbst weiter.
@@ -655,7 +659,7 @@ $('insX').onclick=$('insN').onclick=()=>{put('insN',String(Date.now()));ins(fals
 $('insY').onclick=async()=>{const d=dip;if(!d)return;dip=null;ins(false);d.prompt();try{const c=await d.userChoice;if(c&&c.outcome==='dismissed')put('insN',String(Date.now()))}catch{}};
 $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
-const VER='2026-12-23-23';
+const VER='2026-12-23-24';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();go(location.hash.slice(1)||'start');
