@@ -125,7 +125,7 @@ select,input,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);
 
 <style>
 #ins{position:fixed;inset:auto 0 0;z-index:20;max-width:520px;margin:auto;background:var(--bg);border:2px solid var(--gold);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px #2c1a1466;padding:18px 20px calc(20px + env(safe-area-inset-bottom,0px))}
-#ins>div:first-child{display:flex;gap:14px;align-items:center}#ins img{width:58px;height:58px;border-radius:14px}#ins ol{margin:14px 0 0;padding-left:22px}#ins li{margin:5px 0}#ins .bs .b{flex:1}
+#ins>div:first-child{display:flex;gap:14px;align-items:center}#ins img{width:58px;height:58px;border-radius:14px}#ins ol{margin:14px 0 0;padding-left:22px}#ins li{margin:5px 0}#ins .ic{list-style:none;padding:0;display:grid;gap:9px}#ins .ic li{margin:0;display:flex;align-items:center;gap:12px;font-size:19px}#ins .ic i{flex:none;width:50px;height:50px;border-radius:14px;color:var(--link);display:grid;place-items:center;border:1.5px solid var(--line)}#ins .ic li{counter-increment:s}#ins .ic{counter-reset:s}#ins .ic li:before{content:counter(s)'.';font-weight:700;width:17px}#ins .ic svg{width:29px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#ins .ic g{stroke:none}#ins .bs .b{flex:1}
 </style>
 <style>#fbt{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:15;max-width:490px;margin:auto;background:var(--bg);border:2px solid var(--gold);border-radius:20px;box-shadow:0 8px 30px #2c1a1466;padding:14px 16px}#fbt .bs{margin-top:10px;flex-wrap:nowrap}#fbt .b:first-child{flex:1}</style>
 <div id="fbt" role="status" hidden><p style="font-weight:700" data-t="Желите да видите више?|Möchtest du mehr sehen?"></p><div class="bs"><a class="b" href="https://www.facebook.com/share/1WPqNKPtZD/" target="_blank" rel="noopener" data-t="Отвори Фејсбук|Facebook öffnen"></a><button class="b s" id="fbx" aria-label="×">✕</button></div></div>
@@ -293,6 +293,8 @@ const EN={"Möchtest du mehr sehen?":"Want to see more?","Facebook öffnen":"Ope
 "Einzelner Fastentag": "Single fasting day",
 "Fasten am Mittwoch und Freitag": "Wednesday and Friday fast",
 "Geöffnet": "Opening hours",
+"Tippe unten links neben der Adresse": "Tap at the bottom, left of the address",
+"Tippe unten rechts": "Tap at the bottom right",
 "Göttliche Liturgie": "Divine Liturgy",
 "Abendgottesdienst": "Evening service",
 "Heiligabend (Badnje veče)": "Christmas Eve (Badnje veče)",
@@ -552,8 +554,14 @@ $('fbhy').onclick=()=>{put('fb','1');near=true;fb()};
 $('fbno').onclick=()=>{put('fb','');fb()};
 // Installieren: Android mit Knopf, iPhone und eingebaute Browser mit Anleitung
 let dip=null;const ua=navigator.userAgent,inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),inapp=/FBAN|FBAV|FB_IAB|Instagram/.test(ua),andr=/Android/.test(ua);
-const steps=()=>dip?[]:inapp?['Додирните три тачке у углу|Tippe auf die drei Punkte in der Ecke','Изаберите „Отвори у прегледачу“|Wähle „Im Browser öffnen“','Тамо поново додирните „Додај апликацију на телефон“|Tippe dort noch einmal auf „App aufs Handy holen“']:ios?['Отворите ову страницу у Сафарију|Öffne diese Seite in Safari','Додирните „Подели“, квадрат са стрелицом|Tippe auf „Teilen“, das Quadrat mit dem Pfeil','Изаберите „Додај на почетни екран“|Wähle „Zum Home-Bildschirm“']:['Додирните три тачке горе десно|Tippe oben rechts auf die drei Punkte','Изаберите „Додај на почетни екран“|Wähle „Zum Startbildschirm hinzufügen“'];
-const ins=o=>{if(o&&!inst){$('insS').innerHTML=steps().map(x=>`<li>${T(x)}</li>`).join('');$('insS').hidden=!!dip;$('insY').hidden=!dip}$('ins').hidden=!o||inst};
+// iPhone-Anleitung mit Symbolen. Wo „Teilen“ steckt: Safari 27 hinter drei Strichen, Safari 26 hinter drei Punkten, sonst direkt sichtbar.
+// Die Knöpfe heißen so, wie das iPhone eingestellt ist, nicht wie die App (iOS gibt es nicht auf Serbisch).
+const IC={m:'<path d="M4 7h16M4 12h16M4 17h9"/>',d:'<g fill="currentColor"><circle cx="5" cy="12" r="1.600"/><circle cx="12" cy="12" r="1.600"/><circle cx="19" cy="12" r="1.600"/></g>',s:'<path d="M8 10H5v11h14V10h-3M12 15V3M8 6.500L12 2.500l4 4"/>',h:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>',a:'<path d="M5 12.500l4.500 4.500L19 7.500"/>'};
+const iosS=()=>{const n=navigator.language.slice(0,2),w=n==='en'?['Share','Add to Home Screen','Add']:/hr|bs/.test(n)?['Podijeli','Dodaj na početni zaslon','Dodaj']:['Teilen','Zum Home-Bildschirm','Hinzufügen'],
+ other=/CriOS|FxiOS|EdgiOS|OPT\//.test(ua),v=other||!/iPhone|iPod/.test(ua)?0:+(/Version\/(\d+)/.exec(ua)||[])[1]||0;
+ return[...(v>26?[['m','Додирните доле, лево од адресе|Tippe unten links neben der Adresse']]:v===26?[['d','Додирните доле десно|Tippe unten rechts']]:[]),['s','',w[0]],['h','',w[1]],['a','',w[2]]]};
+const steps=()=>dip?[]:inapp?['Додирните три тачке у углу|Tippe auf die drei Punkte in der Ecke','Изаберите „Отвори у прегледачу“|Wähle „Im Browser öffnen“','Тамо поново додирните „Додај апликацију на телефон“|Tippe dort noch einmal auf „App aufs Handy holen“']:ios?iosS():['Додирните три тачке горе десно|Tippe oben rechts auf die drei Punkte','Изаберите „Додај на почетни екран“|Wähle „Zum Startbildschirm hinzufügen“'];
+const ins=o=>{if(o&&!inst){$('insS').className=ios&&!inapp?'ic':'';$('insS').innerHTML=steps().map(x=>typeof x==='string'?`<li>${T(x)}</li>`:`<li><i><svg viewBox="0 0 24 24" aria-hidden="true">${IC[x[0]]}</svg></i><span>${x[2]?`<b>${x[2]}</b>`:T(x[1])}</span></li>`).join('');$('insS').hidden=!!dip;$('insY').hidden=!dip}$('ins').hidden=!o||inst};
 const later=()=>Date.now()-Number(get('insN','0'))<12096e5;
 const auto=()=>{if(!inst&&!later()&&!$('v-start').hidden&&(dip||ios||inapp))ins(true)};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('insM').hidden=false;if(!$('ins').hidden)ins(true);else setTimeout(auto,1500)});
@@ -562,7 +570,7 @@ $('insN').onclick=()=>{put('insN',String(Date.now()));ins(false)};$('insM').oncl
 $('insY').onclick=async()=>{const d=dip;if(!d)return;dip=null;ins(false);d.prompt();try{const c=await d.userChoice;if(c&&c.outcome==='dismissed')put('insN',String(Date.now()))}catch{}};
 $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
-const VER='2026-12-23-9';
+const VER='2026-12-23-10';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();go(location.hash.slice(1)||'start');
