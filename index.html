@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crkva Frankfurt App</title>
 <meta name="claude:search" content="Klickbarer Prototyp einer Gemeinde-App für die Serbische Orthodoxe Kirche in Frankfurt am Main. Startbildschirm mit Kacheln, die je einen Bereich öffnen: Termine, einen Kirchenkalender mit Feiertagen, Slavas und Fastentagen, Gemeindeleben und Kontakt zu den Priestern. Auf Serbisch (kyrillisch und lateinisch), Deutsch und Englisch, in Marmor, Weinrot und Gold mit einem Auferstehungsfresko. Church app, parish app, crkveni kalendar.">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#7a1230"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Monomakh&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#7a1230"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="symbol-192.png"><link rel="apple-touch-icon" href="symbol-192.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Monomakh&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light;--bg:#fffdf9;--ink:#2c1a14;--mut:#6b5647;--wine:#7a1230;--soft:#f1e7d9;--line:#d9c7ac;--link:#7a1230;--gold:#dcb052}
 *{box-sizing:border-box;min-width:0}
@@ -101,9 +101,10 @@ select,input,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);
 <style>form{display:grid;gap:14px;margin-top:14px}form label{font-weight:700;display:grid;gap:5px}form input,form select,form textarea{font-weight:400}#out{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:16px;margin-top:16px}</style>
 <section><h2 data-t="Свете тајне и обреди|Taufe, Hochzeit und mehr"></h2><p style="margin-top:8px" data-t="Крштења, венчања и освећења договарају се лично са свештеником.|Taufen, Trauungen und Ölweihen werden persönlich mit einem Priester vereinbart."></p></section>
 
-<section><h2 data-t="Упит|Anfrage"></h2><p style="margin-top:8px" data-t="Апликација саставља поруку, а ви је шаљете мејлом.|Die App schreibt die Nachricht, du schickst sie per E-Mail ab."></p>
+<section><h2 data-t="Упит|Anfrage"></h2><p style="margin-top:8px" data-t="Апликација саставља поруку, а ви је шаљете парохији мејлом. Термин важи тек када га свештеник потврди.|Die App schreibt die Nachricht, du schickst sie per E-Mail an die Gemeinde. Der Termin gilt erst, wenn ein Priester ihn bestätigt."></p>
 <form id="fm"><label><span data-t="Разлог|Anliegen"></span><select id="fK"><option value="0" data-t="Крштење|Taufe"></option><option value="1" data-t="Венчање|Hochzeit"></option><option value="2" data-t="Освећење за славу|Slava-Segnung"></option><option value="3" data-t="Парастос|Totengedenken (Parastos)"></option><option value="4" data-t="Разговор|Gespräch"></option></select></label>
 <label><span data-t="Име и презиме|Vor- und Nachname"></span><input id="fN" autocomplete="name" required></label>
+<label><span data-t="Телефон за договор|Telefon für Rückfragen"></span><input id="fT" type="tel" autocomplete="tel" required></label>
 <label><span data-t="Жељени датум|Wunschtermin"></span><input id="fD" type="date"></label>
 <label><span data-t="Порука|Nachricht"></span><textarea id="fM" rows="3"></textarea></label>
 <button class="b" data-t="Састави поруку|Nachricht erstellen"></button></form>
@@ -132,7 +133,7 @@ select,input,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);
 #ins{position:fixed;inset:auto 0 0;z-index:20;max-width:520px;margin:auto;background:var(--bg);border:2px solid var(--gold);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px #2c1a1466;padding:18px 20px calc(20px + env(safe-area-inset-bottom,0px))}
 #ins>div:first-child{display:flex;gap:14px;align-items:center}#ins img{width:58px;height:58px;border-radius:14px}#ins ol{margin:14px 0 0;padding-left:22px}#ins li{margin:5px 0}#ins .bs .b{flex:1}
 </style>
-<div id="ins" role="dialog" aria-labelledby="insT" hidden><div><img src="icon-192.png" alt=""><div><h3 id="insT" data-t="Додајте апликацију на телефон|App aufs Handy holen"></h3><p class="m" data-t="Бесплатно, отвара се једним додиром.|Kostenlos, mit einem Tipp geöffnet."></p></div></div>
+<div id="ins" role="dialog" aria-labelledby="insT" hidden><div><img src="symbol-192.png" alt=""><div><h3 id="insT" data-t="Додајте апликацију на телефон|App aufs Handy holen"></h3><p class="m" data-t="Бесплатно, отвара се једним додиром.|Kostenlos, mit einem Tipp geöffnet."></p></div></div>
 <ol id="insS"></ol><div class="bs"><button class="b s" id="insN" data-t="Не сада|Jetzt nicht"></button><button class="b" id="insY" data-t="Инсталирај|Installieren"></button></div></div>
 <script>
 {
@@ -174,7 +175,9 @@ const EN={"Facebook-Seite öffnen":"Open Facebook page","Gebetbuch":"Prayer book
 "Taufe, Hochzeit und mehr": "Baptism, wedding and more",
 "Taufen, Trauungen und Ölweihen werden persönlich mit einem Priester vereinbart.": "Baptisms, weddings and anointings are arranged personally with a priest.",
 "Anfrage": "Request",
-"Die App schreibt die Nachricht, du schickst sie per E-Mail ab.": "The app writes the message, you send it by email.",
+"Die App schreibt die Nachricht, du schickst sie per E-Mail an die Gemeinde. Der Termin gilt erst, wenn ein Priester ihn bestätigt.": "The app writes the message, you send it to the parish by email. The date is only fixed once a priest confirms it.",
+"Telefon für Rückfragen": "Phone number for questions",
+"Telefon": "Phone",
 "Anliegen": "Subject",
 "Taufe": "Baptism",
 "Hochzeit": "Wedding",
@@ -505,7 +508,7 @@ $('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=D(cur.getFullY
 $('prev').onclick=()=>{cur=D(cur.getFullYear(),cur.getMonth(),1);sel=cur;cal()};$('next').onclick=()=>{cur=D(cur.getFullYear(),cur.getMonth()+2,1);sel=cur;cal()};
 $('slava').onchange=slava;
 $('fm').onsubmit=e=>{e.preventDefault();const k=$('fK').selectedOptions[0].textContent,w=$('fD').value?dt(new Date($('fD').value+'T12:00'))+' '+$('fD').value.slice(0,4):'';
- const m=[T('Помаже Бог,|Guten Tag,'),'',T('обраћам се због следећег|ich melde mich wegen')+': '+k+'.',w&&T('Жељени датум|Wunschtermin')+': '+w,$('fM').value,'',T('Срдачан поздрав|Viele Grüße'),$('fN').value].filter((x,i)=>x||i===1||i===5).join('\n');
+ const m=[T('Помаже Бог,|Guten Tag,'),'',T('обраћам се због следећег|ich melde mich wegen')+': '+k+'.',w&&T('Жељени датум|Wunschtermin')+': '+w,$('fM').value,T('Телефон|Telefon')+': '+$('fT').value,'',T('Срдачан поздрав|Viele Grüße'),$('fN').value].filter((x,i)=>x||i===1||i===6).join('\n');
  $('out').textContent=m;$('ml').href='mailto:crkvafrankfurt@gmail.com?subject='+encodeURIComponent(k)+'&body='+encodeURIComponent(m);$('res').hidden=false;$('res').scrollIntoView({block:'nearest'})};
 $('cp').onclick=()=>navigator.clipboard.writeText($('out').textContent).then(()=>$('cp').textContent=T('Копирано|Kopiert')).catch(()=>{});
 // Facebook-Fenster, erst nach Zustimmung
