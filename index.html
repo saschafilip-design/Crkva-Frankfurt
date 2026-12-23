@@ -78,7 +78,7 @@ header .in{position:relative}#lang{position:absolute;right:14px;top:calc(100% + 
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:17.5px}.key i{display:inline-block;width:15px;height:15px;border-radius:4px;margin-right:6px;vertical-align:-2px}
 select,input,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px}
 </style>
-<section><h2 data-t="Црквени календар|Kirchenkalender"></h2>
+<section><h2 data-t="Црквени календар|Kirchenkalender"></h2><p class="m" style="margin-top:4px" data-t="Сви празници и постови су по јулијанском календару.|Alle Feiertage und Fastenzeiten nach dem julianischen Kalender."></p>
 <div class="mh"><button class="b s" id="prev" aria-label="Voriger Monat">‹</button><h3 id="mT"></h3><button class="b s" id="next" aria-label="Nächster Monat">›</button></div>
 <div class="cal" id="cal"></div>
 <div class="key"><span><i style="background:var(--wine)"></i><span data-t="Празник или слава|Feiertag oder Slava"></span></span><span><i style="background:var(--soft);border:1px solid var(--line)"></i><span data-t="Пост|Fastentag"></span></span><span><i style="border:3px solid var(--gold)"></i><span data-t="Данас|Heute"></span></span></div>
@@ -358,6 +358,7 @@ const EN={"Möchtest du mehr sehen?":"Want to see more?","Facebook öffnen":"Ope
 "Kein Internet. Neuigkeiten und Karte gehen gerade nicht.": "No internet. News and map are not available right now.",
 "Festessen nach der großen Weihe der Kirche": "Festive lunch after the great consecration of the church",
 "Buchvorstellungen von Vater Slobodan Tijanić und Metropolit Grigorije": "Book presentations by Father Slobodan Tijanić and Metropolitan Grigorije",
+"Alle Feiertage und Fastenzeiten nach dem julianischen Kalender.": "All feasts and fasts follow the Julian calendar.",
 "Göttliche Liturgie": "Divine Liturgy",
 "Abendgottesdienst": "Evening service",
 "Heiligabend (Badnje veče)": "Christmas Eve (Badnje veče)",
@@ -365,7 +366,6 @@ const EN={"Möchtest du mehr sehen?":"Want to see more?","Facebook öffnen":"Ope
 "heute": "today",
 "morgen": "tomorrow",
 "Erzpriester-Stavrophor": "Archpriest-Stavrophor",
-"Julianischer Kalender": "Julian calendar",
 "Kein Fasten": "No fasting",
 "Uhrzeit siehe Facebook": "see Facebook for time",
 "Heute Fasten": "Fasting today",
@@ -576,8 +576,8 @@ let cur=D(today().getFullYear(),today().getMonth()+1,1),sel=today();
 const cal=()=>{$('mT').textContent=cap(T(MON[cur.getMonth()]))+' '+cur.getFullYear();
  let h=[1,2,3,4,5,6,0].map(i=>`<span>${T(DAY[i]).slice(0,L==='de'?2:3)}</span>`).join('')+'<i></i>'.repeat((cur.getDay()+6)%7);
  for(let d=cur;d.getMonth()===cur.getMonth();d=add(d,1))h+=`<button data-d="${d.getDate()}" aria-pressed="${same(d,sel)}" class="${feasts(d).length?'h':fast(d)?'f':''} ${same(d,today())?'t':''}">${d.getDate()}</button>`;
- $('cal').innerHTML=h;const f=feasts(sel),p=fast(sel),j=add(sel,-13);
- $('day').innerHTML=`<h3>${cap(T(DAY[sel.getDay()]))}, ${dt(sel)}</h3><p class="m">${T('По старом календару|Julianischer Kalender')}: ${dt(j)}</p>${f.map(x=>`<p style="font-weight:700;margin-top:8px">${T(x)}</p>`).join('')}<p style="margin-top:8px">${p?T(p):T('Нема поста|Kein Fasten')}</p>`};
+ $('cal').innerHTML=h;const f=feasts(sel),p=fast(sel);
+ $('day').innerHTML=`<h3>${cap(T(DAY[sel.getDay()]))}, ${dt(sel)}</h3>${f.map(x=>`<p style="font-weight:700;margin-top:8px">${T(x)}</p>`).join('')}<p style="margin-top:8px">${p?T(p):T('Нема поста|Kein Fasten')}</p>`};
 const slava=()=>{const s=$('slava').value;put('slava',s);$('kS').textContent='';if(!s){$('sO').textContent='';return}const f=FIX.find(x=>x[0]+'-'+x[1]===s);if(!f){$('sO').textContent='';return}let d=D(today().getFullYear(),f[0],f[1]);if(d<today())d=D(d.getFullYear()+1,f[0],f[1]);$('kS').textContent=left(diff(d,today()));$('sO').textContent=`${cap(T(DAY[d.getDay()]))}, ${dt(d)} ${d.getFullYear()}, ${left(diff(d,today()))}`};
 const list=()=>{$('list').innerHTML=events(21).filter(e=>!e.at||e.at>new Date()).map(e=>row(e.d,T(e.t),`${cap(T(DAY[e.d.getDay()]))}, ${e.at?hm(e.at):T('време на Фејсбуку|Uhrzeit siehe Facebook')}`)).join('');};
 const draw=()=>{document.documentElement.lang=L==='de'||L==='en'?L:L==='lat'?'sr-Latn':'sr';A('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));A('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));document.querySelector('#lb b').textContent={cyr:'СРП',lat:'SRP',de:'DE',en:'EN'}[L];
@@ -684,7 +684,7 @@ $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
 {const z=()=>$('off').hidden=navigator.onLine;addEventListener('online',()=>{z();upd()});addEventListener('offline',z);z()}
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active.postMessage({schriften:performance.getEntriesByType('resource').map(e=>e.name)}),1500)).catch(()=>{}));
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
-const VER='2026-12-23-31';
+const VER='2026-12-23-32';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();go(location.hash.slice(1)||'start');
