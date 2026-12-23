@@ -85,8 +85,8 @@ select,input,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);
 </section></main>
 
 <main id="v-vesti" class="v" hidden><section><h2 data-t="Вести|Neuigkeiten"></h2><div id="fbask" style="background:var(--soft);border-radius:18px;padding:20px;margin-top:14px"><p data-t="Овде се приказују објаве са Фејсбука. При томе Фејсбук добија податке о вама, на пример ИП адресу, и може да постави колачиће. Да ли се слажете?|Hier werden die Beiträge der Gemeinde von Facebook geladen. Dabei erhält Facebook Daten von dir, zum Beispiel deine IP-Adresse, und kann Cookies setzen. Einverstanden?"></p><div class="bs"><button class="b" id="fbyes" data-t="Да, увек прикажи|Ja, immer anzeigen"></button></div></div>
-<div id="fb" style="margin-top:14px"></div><button class="b s" id="fbno" hidden style="margin-top:10px" data-t="Више не приказуј|Nicht mehr anzeigen"></button>
-<div class="bs"><a class="b" href="https://de-de.facebook.com/SPC.Frankfurt/" target="_blank" rel="noopener">Facebook</a><a class="b s" href="https://www.instagram.com/crkvafrankfurt/" target="_blank" rel="noopener">Instagram</a><a class="b s" href="https://www.crkva-frankfurt.org/blog" target="_blank" rel="noopener">Website</a></div></section></main>
+<div id="fb" style="margin-top:14px"></div><a class="b" style="width:100%;margin-top:14px" href="https://www.facebook.com/share/1WPqNKPtZD/" target="_blank" rel="noopener" data-t="Све објаве на Фејсбуку|Alle Beiträge auf Facebook"></a>
+<div class="bs"><a class="b s" href="https://www.instagram.com/crkvafrankfurt/" target="_blank" rel="noopener">Instagram</a><a class="b s" href="https://www.crkva-frankfurt.org/blog" target="_blank" rel="noopener">Website</a></div><button class="b s" id="fbno" hidden style="margin-top:10px" data-t="Више не приказуј|Nicht mehr anzeigen"></button></section></main>
 
 
 
@@ -119,7 +119,7 @@ select,input,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);
 <main id="v-galerija" class="v" hidden><section><h2 data-t="Галерија|Galerie"></h2><img src="ikona.jpg" alt="Fresko der Auferstehung Christi" style="width:100%;border-radius:16px;margin-top:14px;display:block"><p style="margin-top:10px" data-t="Васкрсење Христово|Auferstehung Christi"></p><img src="ikonostas.jpg" alt="Innenraum der Kirche mit Ikonostase und Kronleuchter" style="width:100%;border-radius:16px;margin-top:22px;display:block"><p style="margin-top:10px" data-t="Иконостас и полијелеј|Ikonostase und Kronleuchter"></p></section></main>
 <main id="v-episkop" class="v" hidden><section><h2 data-t="Митрополит Григорије|Metropolit Grigorije"></h2><p style="margin-top:10px" data-t="Рођен 1967. године у Варешу. Замонашен је 1992. у манастиру Острог, а од 1999. био је епископ у Херцеговини. За Немачку је изабран 2018. године.|Geboren 1967 in Vareš. 1992 wurde er im Kloster Ostrog Mönch, ab 1999 war er Bischof in der Herzegowina. Seit 2018 ist er für Deutschland zuständig."></p></section></main>
 <main id="v-prodavnica" class="v" hidden><section><h2 data-t="Црквена продавница|Kirchenladen"></h2><p style="margin-top:10px" data-t="Отворено сваког дана од 9 до 18 часова. Свеће, тамјан, брикети и иконе.|Täglich von 9 bis 18 Uhr geöffnet. Kerzen, Weihrauch, Briketts und Ikonen."></p></section></main>
-<main id="v-mreze" class="v" hidden><section><h2 data-t="Пратите нас|Folgt uns"></h2><div class="bs"><a class="b" href="https://de-de.facebook.com/SPC.Frankfurt/" target="_blank" rel="noopener">Facebook</a><a class="b" href="https://www.instagram.com/crkvafrankfurt/" target="_blank" rel="noopener">Instagram</a><a class="b s" href="https://www.crkva-frankfurt.org/" target="_blank" rel="noopener">crkva-frankfurt.org</a></div></section></main>
+<main id="v-mreze" class="v" hidden><section><h2 data-t="Пратите нас|Folgt uns"></h2><div class="bs"><a class="b" href="https://www.facebook.com/share/1WPqNKPtZD/" target="_blank" rel="noopener">Facebook</a><a class="b" href="https://www.instagram.com/crkvafrankfurt/" target="_blank" rel="noopener">Instagram</a><a class="b s" href="https://www.crkva-frankfurt.org/" target="_blank" rel="noopener">crkva-frankfurt.org</a></div></section></main>
 
 <main id="v-impressum" class="v" hidden><section><h2 data-t="Импресум и заштита података|Impressum und Datenschutz"></h2><p style="margin-top:10px" data-t="Ове податке доставља парохија пре објављивања апликације.|Diese Angaben liefert die Gemeinde, bevor die App veröffentlicht wird."></p></section></main>
 <main id="v-spenden" class="v" hidden><section><h2 data-t="Подржите храм|Die Kirche unterstützen"></h2><p style="margin-top:8px" data-t="Подаци за донације биће додати када их парохија достави.|Die Spendendaten kommen hierher, sobald die Gemeinde sie liefert."></p></section></main>
@@ -132,7 +132,7 @@ select,input,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);
 const $=i=>document.getElementById(i),A=s=>[...document.querySelectorAll(s)];
 const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let L=get('sprache','cyr'),F='all';
-const EN={"Neueste Beiträge von Facebook":"Latest posts from Facebook",
+const EN={"Alle Beiträge auf Facebook":"All posts on Facebook","Neueste Beiträge von Facebook":"Latest posts from Facebook",
 "Auferstehungskirche Frankfurt": "Church of the Resurrection Frankfurt",
 "Prototyp, Termine noch nicht bestätigt": "Prototype, times not yet confirmed",
 "Nächster regulärer Gottesdienst": "Next regular service",
