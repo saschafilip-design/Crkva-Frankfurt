@@ -564,14 +564,14 @@ let iosX=0;const iosS=()=>{const n=navigator.language.slice(0,2),w=n==='en'?['Sh
 const steps=()=>dip?[]:inapp?['Додирните три тачке у углу|Tippe auf die drei Punkte in der Ecke','Изаберите „Отвори у прегледачу“|Wähle „Im Browser öffnen“','Тамо поново додирните „Додај апликацију на телефон“|Tippe dort noch einmal auf „App aufs Handy holen“']:ios?iosS():['Додирните три тачке горе десно|Tippe oben rechts auf die drei Punkte','Изаберите „Додај на почетни екран“|Wähle „Zum Startbildschirm hinzufügen“'];
 const ins=o=>{if(o&&!inst){$('insS').className=ios&&!inapp?'ic':'';$('insS').innerHTML=steps().map(x=>typeof x==='string'?`<li>${T(x)}</li>`:`<li><i><svg viewBox="0 0 24 24" aria-hidden="true">${IC[x[0]]}</svg></i><span>${x[2]?`<b>${x[2]}</b>`:T(x[1])}</span></li>`).join('');$('insS').hidden=!!dip;$('insY').hidden=!dip;const ic=ios&&!inapp&&!dip;$('insX').hidden=!ic;$('ins').classList.toggle('x',ic);$('insB').hidden=ic;$('insA').hidden=!ic||!iosX;$('insA').innerHTML=`<b>${T('Додирните овде доле|Tippe hier unten')}</b><svg style="left:${iosX}%" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg>`}$('ins').hidden=!o||inst};
 const later=()=>Date.now()-Number(get('insN','0'))<12096e5;
-const auto=()=>{if(!inst&&!later()&&!$('v-start').hidden&&(dip||ios||inapp))ins(true)};
+const auto=()=>{if(!inst&&!later()&&!$('v-start').hidden&&!ios&&(dip||inapp))ins(true)};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('insM').hidden=false;if(!$('ins').hidden)ins(true);else setTimeout(auto,1500)});
 addEventListener('appinstalled',()=>{dip=null;put('insN','0');ins(false);$('insM').hidden=true});
 $('insX').onclick=$('insN').onclick=()=>{put('insN',String(Date.now()));ins(false)};$('insM').onclick=()=>ins(true);
 $('insY').onclick=async()=>{const d=dip;if(!d)return;dip=null;ins(false);d.prompt();try{const c=await d.userChoice;if(c&&c.outcome==='dismissed')put('insN',String(Date.now()))}catch{}};
 $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
-const VER='2026-12-23-12';
+const VER='2026-12-23-13';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();go(location.hash.slice(1)||'start');
