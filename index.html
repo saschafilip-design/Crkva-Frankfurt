@@ -134,6 +134,8 @@ select,input,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);
 #ins{position:fixed;inset:auto 0 0;z-index:20;max-width:520px;margin:auto;background:var(--bg);border:2px solid var(--gold);border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px #2c1a1466;padding:18px 20px calc(20px + env(safe-area-inset-bottom,0px))}
 #ins>div:first-child{display:flex;gap:14px;align-items:center}#ins img{width:58px;height:58px;border-radius:14px}#ins ol{margin:14px 0 0;padding-left:22px}#ins li{margin:5px 0}#ins .bs .b{flex:1}
 </style>
+<style>#fbt{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:15;max-width:490px;margin:auto;background:var(--bg);border:2px solid var(--gold);border-radius:20px;box-shadow:0 8px 30px #2c1a1466;padding:14px 16px}#fbt .bs{margin-top:10px;flex-wrap:nowrap}#fbt .b:first-child{flex:1}</style>
+<div id="fbt" role="status" hidden><p style="font-weight:700" data-t="Желите да видите више?|Möchtest du mehr sehen?"></p><div class="bs"><a class="b" href="https://www.facebook.com/share/1WPqNKPtZD/" target="_blank" rel="noopener" data-t="Отвори Фејсбук|Facebook öffnen"></a><button class="b s" id="fbx" aria-label="×">✕</button></div></div>
 <div id="ins" role="dialog" aria-labelledby="insT" hidden><div><img src="symbol-192.png" alt=""><div><h3 id="insT" data-t="Додајте апликацију на телефон|App aufs Handy holen"></h3><p class="m" data-t="Бесплатно, отвара се једним додиром.|Kostenlos, mit einem Tipp geöffnet."></p></div></div>
 <ol id="insS"></ol><div class="bs"><button class="b s" id="insN" data-t="Не сада|Jetzt nicht"></button><button class="b" id="insY" data-t="Инсталирај|Installieren"></button></div></div>
 <script>
@@ -141,7 +143,7 @@ select,input,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);
 const $=i=>document.getElementById(i),A=s=>[...document.querySelectorAll(s)];
 const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let L=get('sprache2','cyr'),F='all';
-const EN={"Aktuelles von Facebook":"Latest from Facebook","Facebook-Seite öffnen":"Open Facebook page","Gebetbuch":"Prayer book","Die Texte muss noch ein Priester prüfen.":"The texts still need to be checked by a priest.","App aufs Handy holen": "Get the app on your phone", "Kostenlos, mit einem Tipp geöffnet.": "Free, opens with one tap.", "Jetzt nicht": "Not now", "Installieren": "Install", "Tippe auf die drei Punkte in der Ecke": "Tap the three dots in the corner", "Wähle „Im Browser öffnen“": "Choose “Open in browser”", "Tippe dort noch einmal auf „App aufs Handy holen“": "There, tap “Get the app on your phone” again", "Öffne diese Seite in Safari": "Open this page in Safari", "Tippe auf „Teilen“, das Quadrat mit dem Pfeil": "Tap “Share”, the square with the arrow", "Wähle „Zum Home-Bildschirm“": "Choose “Add to Home Screen”", "Tippe oben rechts auf die drei Punkte": "Tap the three dots at the top right", "Wähle „Zum Startbildschirm hinzufügen“": "Choose “Add to Home screen”","Alle Beiträge auf Facebook":"All posts on Facebook","Neueste Beiträge von Facebook":"Latest posts from Facebook",
+const EN={"Möchtest du mehr sehen?":"Want to see more?","Facebook öffnen":"Open Facebook","Aktuelles von Facebook":"Latest from Facebook","Facebook-Seite öffnen":"Open Facebook page","Gebetbuch":"Prayer book","Die Texte muss noch ein Priester prüfen.":"The texts still need to be checked by a priest.","App aufs Handy holen": "Get the app on your phone", "Kostenlos, mit einem Tipp geöffnet.": "Free, opens with one tap.", "Jetzt nicht": "Not now", "Installieren": "Install", "Tippe auf die drei Punkte in der Ecke": "Tap the three dots in the corner", "Wähle „Im Browser öffnen“": "Choose “Open in browser”", "Tippe dort noch einmal auf „App aufs Handy holen“": "There, tap “Get the app on your phone” again", "Öffne diese Seite in Safari": "Open this page in Safari", "Tippe auf „Teilen“, das Quadrat mit dem Pfeil": "Tap “Share”, the square with the arrow", "Wähle „Zum Home-Bildschirm“": "Choose “Add to Home Screen”", "Tippe oben rechts auf die drei Punkte": "Tap the three dots at the top right", "Wähle „Zum Startbildschirm hinzufügen“": "Choose “Add to Home screen”","Alle Beiträge auf Facebook":"All posts on Facebook","Neueste Beiträge von Facebook":"Latest posts from Facebook",
 "Auferstehungskirche Frankfurt": "Church of the Resurrection Frankfurt",
 "Prototyp, Termine noch nicht bestätigt": "Prototype, times not yet confirmed",
 "Nächster regulärer Gottesdienst": "Next regular service",
@@ -498,7 +500,7 @@ const draw=()=>{document.documentElement.lang=L==='de'||L==='en'?L:L==='lat'?'sr
  $('pr').innerHTML=PR.map(p=>`<div class="row"><div><h3>${T(p[0])}</h3><p class="m">${T(p[1])}</p></div></div>`).join('')+`<p style="margin-top:18px">${T('Свештенике можете добити преко парохије:|Die Priester erreichst du über die Gemeinde:')}<br><b>+49 69 367 006 66</b></p><div class="bs"><a class="b" href="tel:+496936700666">${T('Позови|Anrufen')}</a><a class="b s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Sondershausenstra%C3%9Fe+51,+60326+Frankfurt+am+Main">${T('Пут до храма|Route anzeigen')}</a></div>`;
  const v=$('slava').value||get('slava','');$('slava').innerHTML=`<option value="">${T('Изаберите|Bitte wählen')}</option>`+FIX.map(f=>f[3]?`<option value="${f[0]}-${f[1]}">${T(f[2])}</option>`:'').join('');$('slava').value=v;slava();list();cal()};
 const NAME='Храм Васкрсења Господњег|Auferstehungskirche Frankfurt';
-const go=v=>{const news=v==='vesti',was=!$('v-start').hidden;if(news)v='start';if(!$('v-'+v))v='start';A('.v').forEach(e=>e.hidden=e.id!=='v-'+v);const b=document.querySelector(`.tiles [data-go="${v}"] span`);$('ttl').dataset.t=b?b.dataset.t:NAME;$('ttl').textContent=T($('ttl').dataset.t);$('back').hidden=!b;if(!news||!was)scrollTo(0,0);fb();if(news)requestAnimationFrame(()=>$('hn').scrollIntoView({behavior:'smooth',block:'start'}))};
+const go=v=>{const news=v==='vesti',was=!$('v-start').hidden;if(news)v='start';if(!$('v-'+v))v='start';A('.v').forEach(e=>e.hidden=e.id!=='v-'+v);const b=document.querySelector(`.tiles [data-go="${v}"] span`);fbt(false);$('ttl').dataset.t=b?b.dataset.t:NAME;$('ttl').textContent=T($('ttl').dataset.t);$('back').hidden=!b;if(!news||!was)scrollTo(0,0);fb();if(news)requestAnimationFrame(()=>$('hn').scrollIntoView({behavior:'smooth',block:'start'}))};
 {const z=()=>$('prm').style.setProperty('--gz',get('gz','1'));$('gz').onclick=()=>{put('gz',{1:'1.25','1.25':'1.5','1.5':'1'}[get('gz','1')]);z()};z()}
 $('back').onclick=()=>{const v=A('.v').find(e=>!e.hidden).id.slice(2),z=v!=='mehr'&&document.querySelector(`#v-mehr [data-go="${v}"]`)?'mehr':'start';location.hash=z;go(z)};
 A('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go;go(b.dataset.go)});addEventListener('hashchange',()=>go(location.hash.slice(1)));
@@ -519,6 +521,10 @@ let near=false;
 const fb=()=>{const on=get('fb','')==='1';$('fbh1').hidden=on;$('fbno').hidden=!on;if(!on){$('fbh').innerHTML='';return}if(near&&!$('v-start').hidden)mk($('fbh'),680)};
 // Startbildschirm: erst laden, wenn man nach unten wischt
 new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)&&!near){near=true;fb()}}).observe($('fbh'));
+// Tippen ins Facebook-Fenster: eigenen, funktionierenden Knopf anbieten
+let fbz;const fbt=o=>{clearTimeout(fbz);$('fbt').hidden=!o;if(o)fbz=setTimeout(()=>fbt(false),9000)};
+addEventListener('blur',()=>setTimeout(()=>{const a=document.activeElement;if(a&&a.tagName==='IFRAME'&&$('fbh').contains(a)){fbt(true);a.blur();window.focus()}},60));
+$('fbx').onclick=()=>fbt(false);$('fbt').querySelector('a').addEventListener('click',()=>fbt(false));
 $('fbhy').onclick=()=>{put('fb','1');near=true;fb()};
 $('fbno').onclick=()=>{put('fb','');fb()};
 // Installieren: Android mit Knopf, iPhone und eingebaute Browser mit Anleitung
@@ -533,7 +539,7 @@ $('insN').onclick=()=>{put('insN',String(Date.now()));ins(false)};$('insM').oncl
 $('insY').onclick=async()=>{const d=dip;if(!d)return;dip=null;ins(false);d.prompt();try{const c=await d.userChoice;if(c&&c.outcome==='dismissed')put('insN',String(Date.now()))}catch{}};
 $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
-const VER='2026-12-23-3';
+const VER='2026-12-23-4';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();go(location.hash.slice(1)||'start');
