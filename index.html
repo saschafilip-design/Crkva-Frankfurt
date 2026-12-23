@@ -305,7 +305,6 @@ const EN={"Möchtest du mehr sehen?":"Want to see more?","Facebook öffnen":"Ope
 "Göttliche Liturgie": "Divine Liturgy",
 "Abendgottesdienst": "Evening service",
 "Chorprobe": "Choir rehearsal",
-"Kinderchor": "Children's choir",
 "Religionsunterricht, danach Serbischschule": "Religious education, then Serbian school",
 "Heiligabend (Badnje veče)": "Christmas Eve (Badnje veče)",
 "Weihnachtsliturgie": "Christmas Liturgy",
@@ -313,7 +312,6 @@ const EN={"Möchtest du mehr sehen?":"Want to see more?","Facebook öffnen":"Ope
 "morgen": "tomorrow",
 "Chor „Sveti Vasilije Ostroški“": "Choir “Sveti Vasilije Ostroški”",
 "Dienstags 19 bis 21 Uhr. Leitung: Dalila Đenović.": "Tuesdays, 19:00 to 21:00. Conductor: Dalila Đenović.",
-"Samstags 10 bis 11 Uhr. Leitung: Marija Milosavljević.": "Saturdays, 10:00 to 11:00. Conductor: Marija Milosavljević.",
 "Religionsunterricht": "Religious education",
 "Für Kinder und Erwachsene, samstags 11:15 bis 11:45 Uhr, außer in den Schulferien. Lehrer: Siniša Dražić.": "For children and adults, Saturdays 11:15 to 11:45, except during school holidays. Teacher: Siniša Dražić.",
 "Serbischschule": "Serbian school",
@@ -353,7 +351,7 @@ const fast=d=>{const y=d.getFullYear(),x=(d.getMonth()+1)*100+d.getDate(),n=diff
  if((x>=107&&x<=117)||(n>=-69&&n<=-63)||(n>=-55&&n<=-49)||(n>=0&&n<=6)||(n>=50&&n<=56))return'';
  return[3,5].includes(d.getDay())?'Пост средом и петком|Fasten am Mittwoch und Freitag':''};
 // Regelmäßige Termine: Wochentag, Uhrzeit, Titel, Art
-const REG=[[0,10,0,'Света литургија|Göttliche Liturgie','g'],[6,18,0,'Вечерње богослужење|Abendgottesdienst','g'],[2,19,0,'Проба хора|Chorprobe','p'],[6,10,0,'Дечји хор|Kinderchor','p'],[6,11,15,'Веронаука, затим српска школа|Religionsunterricht, danach Serbischschule','p']];
+const REG=[[0,10,0,'Света литургија|Göttliche Liturgie','g'],[6,18,0,'Вечерње богослужење|Abendgottesdienst','g'],[2,19,0,'Проба хора|Chorprobe','p'],[6,11,15,'Веронаука, затим српска школа|Religionsunterricht, danach Serbischschule','p']];
 const events=n=>{const r=[],t=today();for(let i=0;i<n;i++){const d=add(t,i),x=(d.getMonth()+1)*100+d.getDate();
  if(x===106)r.push({d,t:'Бадње вече|Heiligabend (Badnje veče)',k:'g'});if(x===107)r.push({d,t:'Божићна литургија|Weihnachtsliturgie',k:'g'});
  REG.filter(e=>e[0]===d.getDay()).sort((a,b)=>a[1]-b[1]).forEach(e=>r.push({d,at:new Date(d.getFullYear(),d.getMonth(),d.getDate(),e[1],e[2]),t:e[3],k:e[4]}))}return r};
@@ -361,11 +359,10 @@ const hm=a=>a.getHours()+':'+String(a.getMinutes()).padStart(2,'0')+(L==='de'?' 
 const left=n=>n<=0?T('данас|heute'):n===1?T('сутра|morgen'):L==='de'?`in ${n} Tagen`:L==='en'?`in ${n} days`:T('за|')+` ${n} `+T(n%10===1&&n%100!==11?'дан|':'дана|');
 const row=(d,h,s)=>`<div class="row"><div class="d"><b>${d.getDate()}</b>${T(MON[d.getMonth()]).slice(0,3)}</div><div><h3>${h}</h3><p class="m">${s}</p></div></div>`;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-const GR=[['Хор „Свети Василије Острошки“|Chor „Sveti Vasilije Ostroški“','Уторком 19–21 ч. Води Далила Ђеновић.|Dienstags 19 bis 21 Uhr. Leitung: Dalila Đenović.'],['Дечји хор|Kinderchor','Суботом 10–11 ч. Води Марија Милосављевић.|Samstags 10 bis 11 Uhr. Leitung: Marija Milosavljević.'],['Веронаука|Religionsunterricht','За децу и одрасле, суботом 11:15–11:45, осим у време распуста. Води Синиша Дражић.|Für Kinder und Erwachsene, samstags 11:15 bis 11:45 Uhr, außer in den Schulferien. Lehrer: Siniša Dražić.'],['Српска школа|Serbischschule','Суботом после веронауке. Води Тања Недељковић.|Samstags nach dem Religionsunterricht. Lehrerin: Tanja Nedeljković.']];
+const GR=[['Хор „Свети Василије Острошки“|Chor „Sveti Vasilije Ostroški“','Уторком 19–21 ч. Води Далила Ђеновић.|Dienstags 19 bis 21 Uhr. Leitung: Dalila Đenović.'],['Веронаука|Religionsunterricht','За децу и одрасле, суботом 11:15–11:45, осим у време распуста. Води Синиша Дражић.|Für Kinder und Erwachsene, samstags 11:15 bis 11:45 Uhr, außer in den Schulferien. Lehrer: Siniša Dražić.'],['Српска школа|Serbischschule','Суботом после веронауке. Води Тања Недељковић.|Samstags nach dem Religionsunterricht. Lehrerin: Tanja Nedeljković.']];
 const PR=[['Симон Туркић|Simon Turkić','протојереј-ставрофор|Erzpriester-Stavrophor'],['Слободан Тијанић|Slobodan Tijanić','протојереј-ставрофор|Erzpriester-Stavrophor'],['Недјељко Ђокић|Nedjeljko Đokić','јереј|Priester '],['Александар Марковић|Aleksandar Marković','јереј|Priester ']];
 // Beispielbeiträge: Tage zurück, Titel, Text, Bild. Später kommen sie von der Facebook-Seite.
-const PO=[[0,'Припрема за Божић|Vorbereitung auf Weihnachten','Распоред божићних богослужења објављујемо ускоро. Радујемо се заједничком слављу.|Die Zeiten der Weihnachtsgottesdienste geben wir bald bekannt. Wir freuen uns auf das gemeinsame Fest.','<rect width="640" height="300" fill="#4a0b22"/><circle cx="320" cy="150" r="125" fill="#7a1230"/><circle cx="320" cy="150" r="78" fill="#a32743"/><path d="M296 120h48v150h-48z" fill="#fff1e6"/><path d="M326 120h18v150h-18z" fill="#ecc9bd"/><path d="M320 120v-14" stroke="#2a0d16" stroke-width="4"/><path d="M320 38q32 42 0 72q-32-30 0-72z" fill="#e9b949"/><path d="M320 66q14 22 0 40q-14-18 0-40z" fill="#fff6d8"/><g fill="none" stroke="#c98a3a" stroke-width="7" stroke-linecap="round"><path d="M150 270q30-90 90-130M205 270q0-70-40-120M490 270q-30-90-90-130M435 270q0-70 40-120"/></g><g fill="#b5702c"><ellipse cx="240" cy="136" rx="20" ry="11" transform="rotate(-35 240 136)"/><ellipse cx="163" cy="146" rx="20" ry="11" transform="rotate(50 163 146)"/><ellipse cx="185" cy="196" rx="20" ry="11" transform="rotate(-50 185 196)"/><ellipse cx="400" cy="136" rx="20" ry="11" transform="rotate(35 400 136)"/><ellipse cx="477" cy="146" rx="20" ry="11" transform="rotate(-50 477 146)"/><ellipse cx="455" cy="196" rx="20" ry="11" transform="rotate(50 455 196)"/></g><path d="M0 262h640v38H0z" fill="#fff"/>'],
-[3,'Дечји хор тражи нове гласове|Der Kinderchor sucht neue Stimmen','Пробе су суботом од 10 до 11 часова. Дођите и певајте са нама!|Geprobt wird samstags von 10 bis 11 Uhr. Kommt vorbei und singt mit!','<rect width="640" height="300" fill="#e9b949"/><path d="M0 235h640v65H0z" fill="#c08f2a"/>'+[[150,'#7a1230','#5b3220'],[265,'#a32743','#2a1712'],[380,'#7a1230','#8a5a2b'],[495,'#a32743','#3b2016']].map(([x,c,h])=>`<g transform="translate(${x} 0)"><path d="M-46 270q0-92 46-92t46 92z" fill="${c}"/><circle cy="142" r="36" fill="#f3c9ac"/><path d="M-38 142q-2-44 38-44t38 44q-14-22-38-22t-38 22z" fill="${h}"/><circle cx="-12" cy="142" r="3.5" fill="#2a0d16"/><circle cx="12" cy="142" r="3.5" fill="#2a0d16"/><ellipse cy="159" rx="7" ry="8" fill="#7a1230"/><path d="M-32 212L0 204l32 8v34l-32-8-32 8z" fill="#fff"/><path d="M0 204v34" stroke="#ecc9bd" stroke-width="3"/></g>`).join('')+'<g fill="#7a1230"><path d="M85 95v-48l34-9v45h-6v-36l-22 6v42z"/><ellipse cx="82" cy="95" rx="10" ry="8"/><ellipse cx="110" cy="84" rx="10" ry="8"/><path d="M560 88V42h6v46z"/><ellipse cx="557" cy="88" rx="10" ry="8"/></g>']];
+const PO=[[0,'Припрема за Божић|Vorbereitung auf Weihnachten','Распоред божићних богослужења објављујемо ускоро. Радујемо се заједничком слављу.|Die Zeiten der Weihnachtsgottesdienste geben wir bald bekannt. Wir freuen uns auf das gemeinsame Fest.','<rect width="640" height="300" fill="#4a0b22"/><circle cx="320" cy="150" r="125" fill="#7a1230"/><circle cx="320" cy="150" r="78" fill="#a32743"/><path d="M296 120h48v150h-48z" fill="#fff1e6"/><path d="M326 120h18v150h-18z" fill="#ecc9bd"/><path d="M320 120v-14" stroke="#2a0d16" stroke-width="4"/><path d="M320 38q32 42 0 72q-32-30 0-72z" fill="#e9b949"/><path d="M320 66q14 22 0 40q-14-18 0-40z" fill="#fff6d8"/><g fill="none" stroke="#c98a3a" stroke-width="7" stroke-linecap="round"><path d="M150 270q30-90 90-130M205 270q0-70-40-120M490 270q-30-90-90-130M435 270q0-70 40-120"/></g><g fill="#b5702c"><ellipse cx="240" cy="136" rx="20" ry="11" transform="rotate(-35 240 136)"/><ellipse cx="163" cy="146" rx="20" ry="11" transform="rotate(50 163 146)"/><ellipse cx="185" cy="196" rx="20" ry="11" transform="rotate(-50 185 196)"/><ellipse cx="400" cy="136" rx="20" ry="11" transform="rotate(35 400 136)"/><ellipse cx="477" cy="146" rx="20" ry="11" transform="rotate(-50 477 146)"/><ellipse cx="455" cy="196" rx="20" ry="11" transform="rotate(50 455 196)"/></g><path d="M0 262h640v38H0z" fill="#fff"/>']];
 const PRM=[
 [
 "Свакодневне молитве|Tägliche Gebete",
@@ -585,7 +582,7 @@ $('insN').onclick=()=>{put('insN',String(Date.now()));ins(false)};$('insM').oncl
 $('insY').onclick=async()=>{const d=dip;if(!d)return;dip=null;ins(false);d.prompt();try{const c=await d.userChoice;if(c&&c.outcome==='dismissed')put('insN',String(Date.now()))}catch{}};
 $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
-const VER='2026-12-23-5';
+const VER='2026-12-23-6';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();go(location.hash.slice(1)||'start');
