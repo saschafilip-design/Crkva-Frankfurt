@@ -38,7 +38,8 @@ header .in{position:relative}#lang{position:absolute;right:14px;top:calc(100% + 
 <header><div class="in"><button id="back" hidden aria-label="Zurück"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button><strong id="ttl" data-t="Храм Васкрсења Господњег|Auferstehungskirche Frankfurt"></strong>
 <button id="lb" aria-haspopup="true" aria-expanded="false" aria-label="Језик / Jezik / Sprache / Language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-5 9 0 18M12 3q5 9 0 18"/></svg><b></b></button>
 <div id="lang" hidden><button data-l="cyr" lang="sr">Српски (ћирилица)</button><button data-l="lat" lang="sr-Latn">Srpski (latinica)</button><button data-l="de" lang="de">Deutsch</button><button data-l="en" lang="en">English</button></div></div></header>
-<div class="note" data-t="Прототип, термини још нису потврђени|Prototyp, Termine noch nicht bestätigt"></div>
+<style>.proto{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 14px 16px;background:repeating-linear-gradient(-45deg,#111 0 10px,#ffe100 10px 20px) 0 100%/100% 7px no-repeat,#ffe100;color:#111;line-height:1.2}.proto svg{width:38px;height:38px;flex:none}.proto b{display:block;font-size:23px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.proto span{display:block;font-size:17.5px;font-weight:700}</style>
+<div class="proto" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500L23 21.500H1z" fill="#111" stroke="#111" stroke-width="1.500" stroke-linejoin="round"/><path d="M12 9v6M12 18.200v.1" stroke="#ffe100" stroke-width="2.400" stroke-linecap="round"/></svg><div><b data-t="Прототип|Prototyp"></b><span data-t="Термини још нису потврђени|Termine noch nicht bestätigt"></span></div></div>
 <div class="note" id="off" hidden style="background:#1c0e09;color:#fff" data-t="Без интернета. Вести и мапа тренутно не раде.|Kein Internet. Neuigkeiten und Karte gehen gerade nicht."></div>
 
 <div id="v-start" class="v">
@@ -145,7 +146,8 @@ const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},put=(k,
 let L=get('sprache2','cyr');
 const EN={"Möchtest du mehr sehen?":"Want to see more?","Facebook öffnen":"Open Facebook","Aktuelles von Facebook":"Latest from Facebook","Facebook-Seite öffnen":"Open Facebook page","Gebetbuch":"Prayer book","Psalmen: Lutherbibel 1912. Die Texte muss noch ein Priester prüfen.":"Psalms: King James Version. The texts still need to be checked by a priest.","App aufs Handy holen": "Get the app on your phone", "Kostenlos, mit einem Tipp geöffnet.": "Free, opens with one tap.", "Jetzt nicht": "Not now", "Installieren": "Install", "Tippe auf die drei Punkte in der Ecke": "Tap the three dots in the corner", "Wähle „Im Browser öffnen“": "Choose “Open in browser”", "Tippe dort noch einmal auf „App aufs Handy holen“": "There, tap “Get the app on your phone” again", "Öffne diese Seite in Safari": "Open this page in Safari", "Tippe auf „Teilen“, das Quadrat mit dem Pfeil": "Tap “Share”, the square with the arrow", "Wähle „Zum Home-Bildschirm“": "Choose “Add to Home Screen”", "Tippe oben rechts auf die drei Punkte": "Tap the three dots at the top right", "Wähle „Zum Startbildschirm hinzufügen“": "Choose “Add to Home screen”","Alle Beiträge auf Facebook":"All posts on Facebook","Neueste Beiträge von Facebook":"Latest posts from Facebook",
 "Auferstehungskirche Frankfurt": "Church of the Resurrection Frankfurt",
-"Prototyp, Termine noch nicht bestätigt": "Prototype, times not yet confirmed",
+"Prototyp": "Prototype",
+"Termine noch nicht bestätigt": "Times not yet confirmed",
 "Nächster regulärer Gottesdienst": "Next regular service",
 "Termine": "Services",
 "Kalender": "Calendar",
@@ -718,7 +720,7 @@ $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
 {const z=()=>$('off').hidden=navigator.onLine;addEventListener('online',()=>{z();upd()});addEventListener('offline',z);z()}
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active.postMessage({schriften:performance.getEntriesByType('resource').map(e=>e.name)}),1500)).catch(()=>{}));
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
-const VER='2026-12-24-02';
+const VER='2026-12-24-03';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();go(location.hash.slice(1)||'start');
