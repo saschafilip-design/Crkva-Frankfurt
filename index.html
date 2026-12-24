@@ -621,7 +621,9 @@ const draw=()=>{setTimeout(kachel);document.documentElement.lang=L==='de'||L==='
  $('pr').innerHTML=PR.map(p=>`<div class="row"><div><h3>${T(p[0])}</h3><p class="m">${T(p[1])}</p></div></div>`).join('')+`<p style="margin-top:18px">${T('Свештенике можете добити преко парохије:|Die Priester erreichst du über die Gemeinde:')}<br><b>+49 69 367 006 66</b></p><div class="bs"><a class="b" href="tel:+496936700666">${T('Позови|Anrufen')}</a><a class="b s" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Sondershausenstra%C3%9Fe+51,+60326+Frankfurt+am+Main">${T('Пут до храма|Route anzeigen')}</a></div>`;
  const v=$('slava').value||get('slava','');$('slava').innerHTML=`<option value="">${T('Изаберите|Bitte wählen')}</option>`+FIX.map(f=>f[3]?`<option value="${f[0]}-${f[1]}">${T(f[2])}</option>`:'').join('');$('slava').value=v;slava();list();cal()};
 const NAME='Храм Васкрсења Господњег|Auferstehungskirche Frankfurt';
-const go=v=>{const news=v==='vesti',was=!$('v-start').hidden;if(news)v='start';if(!$('v-'+v))v='start';A('.v').forEach(e=>e.hidden=e.id!=='v-'+v);const b=document.querySelector(`.tiles [data-go="${v}"] span`)||(v==='iphone'?$('ipK'):v==='impressum'?document.querySelector('#v-mehr [data-go=impressum] span'):null);fbt(false);$('ttl').dataset.t=b?b.dataset.t:NAME;$('ttl').textContent=T($('ttl').dataset.t);$('back').hidden=!b;if(!news||!was)scrollTo(0,0);fb();if(v==='iphone'&&ipS.length){ipZeig(0);ipLauf()}if(news)requestAnimationFrame(()=>$('hn').scrollIntoView({behavior:'smooth',block:'start'}))};
+// Вести liegt unten auf dem Startbildschirm: neu = dort hingesprungen, unten = angekommen, hl = Länge des Verlaufs
+let neu=false,unten=false,hl=0;
+const go=v=>{const news=v==='vesti',was=!$('v-start').hidden;neu=news;unten=false;hl=history.length;if(news)v='start';if(!$('v-'+v))v='start';A('.v').forEach(e=>e.hidden=e.id!=='v-'+v);const b=document.querySelector(`.tiles [data-go="${news?'vesti':v}"] span`)||(v==='iphone'?$('ipK'):v==='impressum'?document.querySelector('#v-mehr [data-go=impressum] span'):null);fbt(false);$('ttl').dataset.t=b?b.dataset.t:NAME;$('ttl').textContent=T($('ttl').dataset.t);$('back').hidden=!b;if(!news||!was)scrollTo(0,0);fb();if(v==='iphone'&&ipS.length){ipZeig(0);ipLauf()}if(news)requestAnimationFrame(()=>neu&&$('hn').scrollIntoView({behavior:'smooth',block:'start'}))};
 // Schriftgröße nur bei den Gebeten
 {const z=()=>$('prm').style.setProperty('--gz',get('gz','1'));$('gz').onclick=()=>{put('gz',{1:'1.2','1.2':'1.4','1.4':'1'}[get('gz','1')]||'1');z()};z()}
 // Galerie: Foto groß ansehen, wischen, mit der Zurück-Taste schließen
@@ -631,8 +633,13 @@ B.forEach((b,n)=>b.onclick=()=>{von=b;i=n;S.innerHTML='<div></div>'.repeat(B.len
 S.onscroll=()=>{const n=Math.round(S.scrollLeft/S.clientWidth);if(n!==i&&B[n]){i=n;zeig()}};addEventListener('resize',()=>{if(!$('gl').hidden)S.scrollLeft=i*S.clientWidth});
 $('gx').onclick=weg;$('gp').onclick=()=>hin(i-1);$('gw').onclick=()=>hin(i+1);addEventListener('popstate',zu);
 document.addEventListener('keydown',e=>{if($('gl').hidden)return;if(e.key==='Escape')weg();if(e.key==='ArrowLeft')hin(i-1);if(e.key==='ArrowRight')hin(i+1);if(e.key==='Tab'){const f=[$('gx'),$('gp'),$('gw')].filter(x=>!x.disabled),k=f.indexOf(document.activeElement);e.preventDefault();f[(k+(e.shiftKey?f.length-1:1))%f.length].focus()}})}
-$('back').onclick=()=>{const v=A('.v').find(e=>!e.hidden).id.slice(2),z=v!=='mehr'&&document.querySelector(`#v-mehr [data-go="${v}"]`)?'mehr':'start';location.hash=z;go(z)};
-A('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go;go(b.dataset.go)});addEventListener('hashchange',()=>go(location.hash.slice(1)));
+// Wieder nach oben. Tippen ins Facebook-Fenster legt dort eigene Verlaufsschritte an, die „Zurück“ verschlucken; deshalb kommt dann ein eigener Schritt obendrauf.
+const hoch=()=>{history.replaceState(null,'','#start');go('start');setTimeout(()=>{if(!neu&&!$('v-start').hidden)scrollTo(0,0)},60)};
+addEventListener('popstate',()=>{if(neu&&location.hash==='#vesti')hoch()});
+setInterval(()=>{if(neu&&history.length>hl){history.pushState(null,'','#vesti');hl=history.length}},250);
+addEventListener('scroll',()=>{if(!neu)return;if(scrollY>300)unten=true;else if(unten&&scrollY<30)hoch()},{passive:true});
+$('back').onclick=()=>{if(neu)return hoch();const v=A('.v').find(e=>!e.hidden).id.slice(2),z=v!=='mehr'&&document.querySelector(`#v-mehr [data-go="${v}"]`)?'mehr':'start';location.hash=z;go(z)};
+A('[data-go]').forEach(b=>b.onclick=()=>{const z=b.dataset.go;if(z!=='vesti')location.hash=z;else if(location.hash!=='#vesti')history.pushState(null,'','#vesti');go(z)});addEventListener('hashchange',()=>{const z=location.hash.slice(1);go(z);if(z!=='vesti')setTimeout(()=>{if(!neu&&scrollY<200)scrollTo(0,0)},60)});
 const lm=o=>{$('lang').hidden=!o;$('lb').setAttribute('aria-expanded',o)};$('lb').onclick=e=>{e.stopPropagation();lm($('lang').hidden)};document.addEventListener('click',()=>lm(false));document.addEventListener('keydown',e=>e.key==='Escape'&&lm(false));
 A('#lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;put('sprache2',L);$('res').hidden=true;draw();ipBild();if(!$('ins').hidden)ins(true)});
 $('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=D(cur.getFullYear(),cur.getMonth()+1,+b.dataset.d);cal()}};
@@ -726,7 +733,7 @@ $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
 {const z=()=>$('off').hidden=navigator.onLine;addEventListener('online',()=>{z();upd()});addEventListener('offline',z);z()}
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active.postMessage({schriften:performance.getEntriesByType('resource').map(e=>e.name)}),1500)).catch(()=>{}));
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
-const VER='2026-12-24-08';
+const VER='2026-12-24-09';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();
