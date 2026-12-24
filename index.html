@@ -650,8 +650,11 @@ const fb=()=>{const on=get('fb','')==='1';$('fbh1').hidden=on;$('fbno').hidden=!
 // Startbildschirm: erst laden, wenn man nach unten wischt
 new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)&&!near){near=true;fb()}}).observe($('fbh'));
 // Tippen ins Facebook-Fenster: eigenen, funktionierenden Knopf anbieten
+// nur solange der Facebook-Bereich wirklich zu sehen ist, sonst verdeckt der Hinweis die Kacheln
+const fbSicht=()=>{const r=$('fbh').getBoundingClientRect();return r.height>0&&r.top<innerHeight*.7&&r.bottom>innerHeight*.2};
 let fbz;const fbt=o=>{clearTimeout(fbz);$('fbt').hidden=!o;if(o)fbz=setTimeout(()=>fbt(false),9000)};
-addEventListener('blur',()=>setTimeout(()=>{const a=document.activeElement;if(a&&a.tagName==='IFRAME'&&$('fbh').contains(a)){fbt(true);a.blur();window.focus()}},60));
+addEventListener('blur',()=>setTimeout(()=>{const a=document.activeElement;if(a&&a.tagName==='IFRAME'&&$('fbh').contains(a)){if(fbSicht())fbt(true);a.blur();window.focus()}},60));
+addEventListener('scroll',()=>{if(!$('fbt').hidden&&!fbSicht())fbt(false)},{passive:true});
 $('fbx').onclick=()=>fbt(false);$('fbt').querySelector('a').addEventListener('click',()=>fbt(false));
 $('fbhy').onclick=()=>{put('fb','1');near=true;fb()};
 $('fbno').onclick=()=>{put('fb','');fb()};
@@ -723,7 +726,7 @@ $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
 {const z=()=>$('off').hidden=navigator.onLine;addEventListener('online',()=>{z();upd()});addEventListener('offline',z);z()}
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active.postMessage({schriften:performance.getEntriesByType('resource').map(e=>e.name)}),1500)).catch(()=>{}));
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
-const VER='2026-12-24-07';
+const VER='2026-12-24-08';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();
