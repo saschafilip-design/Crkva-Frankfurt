@@ -623,7 +623,7 @@ const draw=()=>{setTimeout(kachel);document.documentElement.lang=L==='de'||L==='
 const NAME='Храм Васкрсења Господњег|Auferstehungskirche Frankfurt';
 // Вести liegt unten auf dem Startbildschirm: neu = dort hingesprungen, unten = angekommen, hl = Länge des Verlaufs
 let neu=false,unten=false,hl=0;
-const go=v=>{const news=v==='vesti',was=!$('v-start').hidden;neu=news;unten=false;hl=history.length;if(news)v='start';if(!$('v-'+v))v='start';A('.v').forEach(e=>e.hidden=e.id!=='v-'+v);const b=document.querySelector(`.tiles [data-go="${news?'vesti':v}"] span`)||(v==='iphone'?$('ipK'):v==='impressum'?document.querySelector('#v-mehr [data-go=impressum] span'):null);fbt(false);$('ttl').dataset.t=b?b.dataset.t:NAME;$('ttl').textContent=T($('ttl').dataset.t);$('back').hidden=!b;if(!news||!was)scrollTo(0,0);fb();if(v==='iphone'&&ipS.length){ipZeig(0);ipLauf()}if(news)requestAnimationFrame(()=>neu&&$('hn').scrollIntoView({behavior:'smooth',block:'start'}))};
+const go=v=>{const news=v==='vesti',was=!$('v-start').hidden;neu=news;unten=false;hl=history.length;if(news)v='start';if(!$('v-'+v))v='start';A('.v').forEach(e=>e.hidden=e.id!=='v-'+v);const b=document.querySelector(`.tiles [data-go="${news?'vesti':v}"] span`)||(v==='iphone'?$('ipK'):v==='impressum'?document.querySelector('#v-mehr [data-go=impressum] span'):null);fbt(false);$('ttl').dataset.t=b?b.dataset.t:NAME;$('ttl').textContent=T($('ttl').dataset.t);$('back').hidden=!b;if(!news||!was)scrollTo(0,0);fb();fbAn();if(v==='iphone'&&ipS.length){ipZeig(0);ipLauf()}if(news)requestAnimationFrame(()=>neu&&$('hn').scrollIntoView({behavior:'smooth',block:'start'}))};
 // Schriftgröße nur bei den Gebeten
 {const z=()=>$('prm').style.setProperty('--gz',get('gz','1'));$('gz').onclick=()=>{put('gz',{1:'1.2','1.2':'1.4','1.4':'1'}[get('gz','1')]||'1');z()};z()}
 // Galerie: Foto groß ansehen, wischen, mit der Zurück-Taste schließen
@@ -634,7 +634,7 @@ S.onscroll=()=>{const n=Math.round(S.scrollLeft/S.clientWidth);if(n!==i&&B[n]){i
 $('gx').onclick=weg;$('gp').onclick=()=>hin(i-1);$('gw').onclick=()=>hin(i+1);addEventListener('popstate',zu);
 document.addEventListener('keydown',e=>{if($('gl').hidden)return;if(e.key==='Escape')weg();if(e.key==='ArrowLeft')hin(i-1);if(e.key==='ArrowRight')hin(i+1);if(e.key==='Tab'){const f=[$('gx'),$('gp'),$('gw')].filter(x=>!x.disabled),k=f.indexOf(document.activeElement);e.preventDefault();f[(k+(e.shiftKey?f.length-1:1))%f.length].focus()}})}
 // Wieder nach oben. Tippen ins Facebook-Fenster legt dort eigene Verlaufsschritte an, die „Zurück“ verschlucken; deshalb kommt dann ein eigener Schritt obendrauf.
-const hoch=()=>{history.replaceState(null,'','#start');go('start');setTimeout(()=>{if(!neu&&!$('v-start').hidden)scrollTo(0,0)},60)};
+const hoch=()=>{history.replaceState(null,'','#start');go('start');setTimeout(()=>{if(!neu&&!$('v-start').hidden){scrollTo(0,0);fbAn()}},60)};
 addEventListener('popstate',()=>{if(neu&&location.hash==='#vesti')hoch()});
 setInterval(()=>{if(neu&&history.length>hl){history.pushState(null,'','#vesti');hl=history.length}},250);
 addEventListener('scroll',()=>{if(!neu)return;if(scrollY>300)unten=true;else if(unten&&scrollY<30)hoch()},{passive:true});
@@ -653,7 +653,10 @@ $('cp').onclick=()=>navigator.clipboard.writeText($('out').textContent).then(()=
 const FB='https://www.facebook.com/SPC.Frankfurt';
 const mk=(el,h)=>{if(el.firstChild)return;const w=Math.max(280,Math.min(500,el.clientWidth)),f=document.createElement('iframe');f.title='Facebook';f.width=w;f.height=h;f.style.cssText='border:0;display:block;margin:auto;max-width:100%';f.allow='encrypted-media';/* ohne allow-popups: Links im Fenster öffnen nichts, sonst zeigt die Facebook-App eine Fehlermeldung */f.setAttribute('sandbox','allow-scripts allow-same-origin');f.src='https://www.facebook.com/plugins/page.php?href='+encodeURIComponent(FB)+'&tabs=timeline&width='+w+'&height='+h+'&small_header=true&hide_cover='+(h<900)+'&adapt_container_width=true&locale='+(L==='de'?'de_DE':L==='en'?'en_US':'sr_RS');el.append(f)};
 let near=false;
-const fb=()=>{const on=get('fb','')==='1';$('fbh1').hidden=on;$('fbno').hidden=!on;if(!on){$('fbh').innerHTML='';return}if(near&&!$('v-start').hidden)mk($('fbh'),680)};
+// Oben bei den Kacheln das Facebook-Fenster ganz abschalten (Platz bleibt), sonst kann es auf Android nach dem Hochspringen die Fingertipps abfangen
+const fbAn=()=>{const h=$('fbh'),f=h.querySelector('iframe');if(!f)return;const r=h.getBoundingClientRect(),d=r.height>0&&r.top<innerHeight&&r.bottom>0?'block':'none';if(f.style.display!==d){h.style.minHeight='680px';if(d==='none'&&document.activeElement===f)f.blur();f.style.display=d}};
+addEventListener('scroll',fbAn,{passive:true});addEventListener('resize',fbAn);
+const fb=()=>{const on=get('fb','')==='1';$('fbh1').hidden=on;$('fbno').hidden=!on;if(!on){$('fbh').innerHTML='';$('fbh').style.minHeight='';return}if(near&&!$('v-start').hidden)mk($('fbh'),680)};
 // Startbildschirm: erst laden, wenn man nach unten wischt
 new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)&&!near){near=true;fb()}}).observe($('fbh'));
 // Tippen ins Facebook-Fenster: eigenen, funktionierenden Knopf anbieten
@@ -733,7 +736,7 @@ $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
 {const z=()=>$('off').hidden=navigator.onLine;addEventListener('online',()=>{z();upd()});addEventListener('offline',z);z()}
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active.postMessage({schriften:performance.getEntriesByType('resource').map(e=>e.name)}),1500)).catch(()=>{}));
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
-const VER='2026-12-24-09';
+const VER='2026-12-24-10';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();
