@@ -12,7 +12,7 @@
 *{box-sizing:border-box;min-width:0}
 body{background:linear-gradient(#fcf8f1c4,#fcf8f1c4),#f7f1e8 url(mermer.jpg) 50% 0/520px 900px;color:var(--ink);font:500 19px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;max-width:520px;min-height:100%;margin:auto;display:flex;flex-direction:column}html{scroll-padding-top:64px;height:100%;background:#e6d9c6}
 h1,h2,h3,header strong,.d b,.tiles span{font-family:var(--kirche);font-synthesis:none}html{--kirche:Almendra,Monomakh,Georgia,serif}html[lang=sr]{--kirche:Monomakh,Georgia,serif}h1,h2,h3{overflow-wrap:break-word;hyphens:auto;line-height:1.1;margin:0;text-wrap:balance}
-h2{font-size:32px}h3{font-size:22px}html[lang=sr] h2{font-size:32px}html[lang=sr] h3{font-size:23.5px}html[lang=sr] :is(h1,h2,h3,header strong,.d b,.tiles span){-webkit-text-stroke:.011em currentColor}html[lang=sr] header strong{font-size:20px}p{margin:0}a{color:var(--link)}
+h2{font-size:32px}h3{font-size:22px}html[lang=sr] h2{font-size:32px}html[lang=sr] h3{font-size:23.5px}html[lang=sr] :is(h1,h2,h3,header strong,.d b,.tiles span){-webkit-text-stroke:.011em currentColor}html[lang=sr] header strong{font-size:20px}html[lang=sr] #back[hidden]+#ttl{font-size:clamp(20px,calc((100vw - 125px)/11.76),24px)}p{margin:0}a{color:var(--link)}
 button,input,select,textarea{font:inherit;font-size:19px;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 main,.in{max-width:680px;margin:auto}main{width:100%;margin:0 auto;padding:0 18px 36px}
@@ -731,7 +731,7 @@ $('insM').hidden=inst||!(ios||andr||inapp);setTimeout(auto,2500);
 {const z=()=>$('off').hidden=navigator.onLine;addEventListener('online',()=>{z();upd()});addEventListener('offline',z);z()}
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active.postMessage({schriften:performance.getEntriesByType('resource').map(e=>e.name)}),1500)).catch(()=>{}));
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
-const VER='2026-12-24-11';
+const VER='2026-12-25-1';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});upd();
 draw();
