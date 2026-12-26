@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#7a1230">
+<title>Freigabe für die Kirchen-App</title>
+<link rel="icon" href="symbol-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monomakh&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{background:#e6d9c6}
+body{margin:0 auto;max-width:520px;min-height:100vh;background:#f9f4ec;color:#1c0e09;font:500 19px/1.45 "Alegreya Sans",system-ui,sans-serif}
+header{background:#7a1230;color:#fff;border-bottom:3px solid #dcb052;padding:16px 18px;font-size:22px;font-weight:700}
+main{padding:20px 18px 44px;display:grid;gap:16px}p,h1{margin:0}h1{font:400 27px/1.15 Monomakh,Georgia,serif;overflow-wrap:anywhere}
+.k{background:#fffdf9;border:1.5px solid #cfa85a;border-radius:18px;padding:16px;display:grid;gap:12px}.k p{white-space:pre-line;overflow-wrap:anywhere}.k img{display:block;width:100%;height:auto;border-radius:12px}
+.m{color:#46342a;font-size:17.5px}.b{font:inherit;font-weight:700;cursor:pointer;min-height:56px;padding:8px 18px;border:0;border-radius:28px;background:#7a1230;color:#fff}.b.s{background:#f1e7d9;color:#7a1230}.b:disabled{opacity:.6}
+#st{font-weight:700}label{display:block;font-weight:700;margin-bottom:5px}input,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1.5px solid #b89a6c;border-radius:12px;padding:11px 13px;min-height:52px}textarea{display:block;min-height:84px;field-sizing:content}
+#fo{display:grid;gap:16px}#zl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#zl button{font:inherit;font-size:17px;min-height:44px;padding:4px 14px;border:0;border-radius:22px;background:#f1e7d9;color:#7a1230;font-weight:700;cursor:pointer;text-align:left;overflow-wrap:anywhere}:focus-visible{outline:3px solid #dcb052;outline-offset:2px}
+</style>
+</head>
+<body>
+<header>Freigabe für die Kirchen-App</header>
+<main><p id="st" role="status">Wird geladen …</p>
+<div class="k" id="k" hidden><img id="bi" alt="Plakat" hidden><p id="na" lang="sr" hidden></p><p class="m" id="nd" hidden></p><p class="m" id="von"></p><button class="b s" id="pd" hidden>Ganzes PDF speichern</button></div>
+<div id="fo" hidden><div><label for="datum">Datum</label><input type="date" id="datum"><p class="m" id="dh" style="margin-top:5px"></p></div>
+<div><label for="titel">Titel auf Serbisch</label><input id="titel" lang="sr" maxlength="70" autocomplete="off"><div id="zl" hidden></div></div>
+<div id="txd" hidden><label for="text">Text in der App <span class="m">(kann leer bleiben)</span></label><textarea id="text" lang="sr" maxlength="600"></textarea></div>
+<p class="m" id="aen" hidden>Ist es eine Änderung an der App, zum Beispiel eine neue Telefonnummer? Dann tipp auf „Nicht zeigen“ und schick sie Claude im Chat.</p>
+<p class="m" id="kind" hidden>Sind auf dem Bild Kinder gut zu erkennen? Dann bitte vorher klären, ob die Eltern einverstanden sind.</p></div>
+<p id="fe" role="alert" style="color:#8c000d;font-weight:700" hidden></p>
+<button class="b" id="ja" hidden>In die App</button><button class="b s" id="nein" hidden></button></main>
+<script src="adresse.js"></script>
+<script>
+const $=i=>document.getElementById(i),API=typeof ADRESSE==='string'?ADRESSE:'',token=(/[#&]t=([\w-]+)/.exec(location.hash)||[])[1];
+const frag=async q=>{try{return await(await fetch(API,{method:'POST',body:JSON.stringify({token,...q}),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit'})).json()}catch{return{}}};
+const fehler=t=>{$('fe').textContent=t;$('fe').hidden=!t};
+let e;
+const zeig=()=>{const s=e.status;$('st').textContent=e.vorbei&&s==='ja'?'Dieser Termin ist vorbei und steht nicht mehr in der App.':s==='ja'?'✓ Steht in der App.':s==='nein'?'Steht nicht in der App.':'Soll das in die App?';
+ $('fo').hidden=s==='ja';$('ja').hidden=s==='ja';$('nein').hidden=s==='nein'||s==='ja'&&e.vorbei;$('nein').textContent=s==='ja'?'Wieder aus der App nehmen':'Nicht zeigen'};
+const setz=async status=>{fehler('');if(status==='ja'&&!$('datum').value)return fehler('Bitte wähl ein Datum.');if(status==='ja'&&!$('titel').value.trim())return fehler('Bitte gib einen Titel ein.');
+ $('ja').disabled=$('nein').disabled=true;const r=await frag({was:'entscheiden',status,datum:$('datum').value,titel:$('titel').value,text:$('text').value});$('ja').disabled=$('nein').disabled=false;
+ if(r.ok){e.status=r.status;e.vorbei=false;zeig();scrollTo(0,0)}else fehler(r.fehler==='datum'?'Dieses Datum ist schon vorbei.':'Das hat nicht geklappt. Bitte prüf dein Internet und tipp noch einmal.')};
+$('ja').onclick=()=>setz('ja');$('nein').onclick=()=>setz('nein');
+$('pd').onclick=async()=>{fehler('');$('pd').disabled=true;const r=await frag({was:'pdf'});$('pd').disabled=false;if(!r.ok)return fehler('Das PDF ließ sich nicht laden. Bitte noch einmal tippen.');const a=document.createElement('a'),u=URL.createObjectURL(new Blob([Uint8Array.from(atob(r.pdf),x=>x.charCodeAt(0))],{type:'application/pdf'}));a.href=u;a.download='kirchen-app.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4)};
+// Zeilen vom Plakat antippen statt schreiben; GROSSBUCHSTABEN werden normal geschrieben
+const dazu=z=>{if(z===z.toUpperCase())z=z.toLowerCase();const a=$('titel').value.trim();if(!a)z=z[0].toUpperCase()+z.slice(1);$('titel').value=(a+' '+z).trim().slice(0,70)};
+(async()=>{const r=API&&token?await frag({was:'zeigen'}):{fehler:'token'};if(!r.ok){$('st').textContent=r.fehler==='token'?'Dieser Link ist ungültig. Bitte öffne ihn direkt aus der E-Mail.':'Das hat nicht geklappt. Bitte prüf dein Internet und lade die Seite neu.';return}
+ e=r.eintrag;if(r.bild){$('bi').src='data:image/jpeg;base64,'+r.bild;$('bi').hidden=$('kind').hidden=false}
+ for(const[i,t]of[['na',e.nachricht],['nd',e.nachricht_de&&'Übersetzt: '+e.nachricht_de]]){$(i).textContent=t||'';$(i).hidden=!t}
+ $('von').textContent=`Eingegangen am ${e.eingegangen.slice(0,10).split('-').reverse().join('.')} um ${e.eingegangen.slice(11)} Uhr`;
+ $('aen').hidden=!e.nachricht&&!e.pdf;$('pd').hidden=!e.pdf;
+ $('datum').value=e.datum;$('titel').value=e.titel;$('text').value=e.text;$('txd').hidden=!e.nachricht;$('k').hidden=false;zeig();
+ if(e.datum)return;$('dh').textContent=r.bild?'Das Plakat wird gerade abgelesen …':'';const l=await frag({was:'lesen'});
+ if(l.datum&&!$('datum').value){$('datum').value=l.datum;$('dh').textContent='Automatisch abgelesen. Bitte mit dem Plakat vergleichen.'}else $('dh').textContent=$('datum').value?'':'Kein Datum erkannt. Bitte selbst wählen.';
+ if(l.zeilen&&l.zeilen.length){$('zl').append(...l.zeilen.map(z=>{const b=document.createElement('button');b.type='button';b.lang='sr';b.textContent=z;b.onclick=()=>dazu(z);return b}));$('zl').hidden=false}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="sr" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#7a1230">
+<title>Новости за апликацију</title>
+<link rel="icon" href="symbol-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monomakh&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fffdf9;--ink:#1c0e09;--mut:#46342a;--wine:#7a1230;--soft:#f1e7d9;--line:#b89a6c;--gold:#dcb052}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:#e6d9c6}
+body{margin:0 auto;max-width:520px;min-height:100vh;background:#f9f4ec;color:var(--ink);font:500 19px/1.45 "Alegreya Sans",system-ui,sans-serif}
+h1,h2{font-family:Monomakh,Georgia,serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+header{background:var(--wine);color:#fff;border-bottom:3px solid var(--gold);padding:18px}
+h1{font-size:28px}h2{font-size:26px}p{margin:0}header p{margin-top:6px}
+#proba{background:#ffe100;color:#111;font-weight:700;padding:8px 18px;text-align:center;line-height:1.3}
+h2.t{font-size:24px;margin-bottom:8px}#ili{display:flex;align-items:center;gap:14px;font-weight:700;font-size:20px;color:var(--wine)}#ili::before,#ili::after{content:"";flex:1;border-top:1.5px solid var(--line)}
+form,#kraj{padding:18px 18px 40px;display:grid;gap:16px}
+label.t{display:block;font-weight:700;font-size:20px;margin-bottom:6px}.n{font-weight:500;color:var(--mut);font-size:17px}
+textarea{display:block;width:100%;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;min-height:130px;resize:vertical;field-sizing:content}
+#fl{position:relative;border:2.5px dashed var(--wine);border-radius:20px;background:var(--bg);min-height:176px;display:grid;place-items:center;text-align:center;padding:12px;color:var(--wine);font-weight:700;font-size:22px;line-height:1.2}
+#fl svg{display:block;margin:0 auto 8px;width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#sv.pdf{width:100%;height:38vh;object-fit:cover;object-position:top}#fl.ima>div{width:100%}#sv{margin-inline:auto}#fl.ima{border-style:solid;border-color:#cfa85a;font-size:19px}#fl.ima svg{display:none}#sl{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#sv{display:block;max-width:100%;max-height:44vh;border-radius:10px;margin-bottom:10px}
+.b{font:inherit;font-size:22px;font-weight:700;cursor:pointer;min-height:62px;padding:8px 18px;border:0;border-radius:31px;background:var(--wine);color:#fff}.b.s{font-size:19px;background:var(--soft);color:var(--wine)}.b:disabled{opacity:.6;cursor:default}
+:focus-visible,#fl:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+#sve{background:#fbe3df;color:#8c000d;font-weight:700;border-radius:12px;padding:12px 14px}
+#kraj{text-align:center;justify-items:center;padding-top:44px}#kraj svg{width:84px;height:84px;fill:none;stroke:var(--wine);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<header><h1>Новости за апликацију</h1><p>Храм Васкрсења Господњег, Франкфурт</p></header>
+<div id="proba" hidden>Ово је проба. Ништа се не шаље.</div>
+<form id="f" novalidate>
+<div><h2 class="t">Пошаљите датотеку</h2>
+<div id="fl"><div><img id="sv" alt="Изабрана датотека" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg><span id="slt" aria-hidden="true"></span></div><input type="file" id="sl" accept="image/*,application/pdf,.pdf" aria-label="Изаберите плакат, слику или PDF"></div></div>
+<div id="ili">или</div>
+<div><h2 class="t"><label for="text">Напишите поруку</label></h2><textarea id="text" maxlength="600" placeholder="нпр. промена времена, обавештење, исправка…"></textarea></div>
+<p id="sve" role="alert" hidden></p>
+<button class="b" id="go">Пошаљи</button>
+<p class="n" style="text-align:center">Све стиже само нама и чува се на Гугл налогу апликације.</p>
+</form>
+<div id="kraj" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.500 12.500l3 3 6-6.500"/></svg><h2 id="kt" tabindex="-1" style="outline:0"></h2><p id="kp"></p><button class="b s" id="jos">Пошаљи још нешто</button></div>
+<script src="adresse.js"></script>
+<script>
+const $=i=>document.getElementById(i),API=typeof ADRESSE==='string'?ADRESSE:'',PROBA=!API;
+const get=k=>{try{return localStorage.getItem(k)||''}catch{return''}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+// Der Code kommt aus dem Link, den die Gemeinde bekommt, und bleibt auf dem Handy gespeichert
+const kod=(/[#&]k=([\w-]+)/.exec(location.hash)||[])[1]||get('kod');if(kod)put('kod',kod);
+$('proba').hidden=!PROBA;
+const novi=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+let slika=null,pdf='',vorgang=novi(),ucitava=null;
+const greska=t=>{$('sve').textContent=t;$('sve').hidden=!t};
+const skini=()=>{slika=null;pdf='';$('sv').hidden=true;$('sv').removeAttribute('src');$('sl').value='';$('fl').classList.remove('ima');$('slt').textContent='Плакат, слика или PDF'};skini();
+const platno=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return[c,x]};
+// Bild auf dem Handy verkleinern; dabei fallen auch Aufnahmeort und andere Angaben aus dem Foto weg
+const izSlike=async d=>{const u=URL.createObjectURL(d);try{const m=new Image;m.src=u;await m.decode();const k=Math.min(1,1400/Math.max(m.naturalWidth,m.naturalHeight)),[c,x]=platno(m.naturalWidth*k,m.naturalHeight*k);x.drawImage(m,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(u)}};
+// PDF: die ersten drei Seiten als ein Bild untereinander, das zeigt später die App. pdf.js wird nur geladen, wenn jemand ein PDF wählt.
+const skripta=u=>new Promise((da,ne)=>{const s=document.createElement('script');s.src=u;s.onload=da;s.onerror=ne;document.head.append(s)});
+const izPdf=async d=>{if(!window.pdfjsLib){await skripta('pdf/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='pdf/pdf.worker.min.js'}
+ // isEvalSupported:false schließt die bekannte Lücke dieser pdf.js-Fassung (CVE-2024-4367)
+ const o=await pdfjsLib.getDocument({data:await d.arrayBuffer(),isEvalSupported:false}).promise;try{const l=[];for(let n=1;n<=Math.min(3,o.numPages);n++){const p=await o.getPage(n),v=p.getViewport({scale:1000/p.getViewport({scale:1}).width}),[c,x]=platno(v.width,Math.min(v.height,3000));await p.render({canvasContext:x,viewport:v}).promise;l.push(c)}
+ const[c,x]=platno(1000,l.reduce((h,e)=>h+e.height,0));let y=0;for(const e of l){x.drawImage(e,0,y);y+=e.height}return c}finally{o.destroy()}};
+const base64=d=>new Promise((da,ne)=>{const r=new FileReader;r.onload=()=>da(r.result.split(',')[1]);r.onerror=ne;r.readAsDataURL(d)});
+$('sl').onchange=()=>{const d=$('sl').files[0];if(!d)return;greska('');const posao=ucitava=(async()=>{try{const jePdf=await d.slice(0,5).text()==='%PDF-';if(jePdf&&d.size>1e7){skini();return greska('Овај PDF је превелик (највише 10 MB).')}
+ $('slt').textContent='Учитава се…';const b=jePdf?await base64(d):'';let c=null;try{c=await(jePdf?izPdf(d):izSlike(d))}catch(x){if(!jePdf)throw x}if(posao!==ucitava)return;
+ skini();pdf=b;if(c){const s=c.toDataURL('image/jpeg',.84);slika={bild:s.split(',')[1],breite:c.width,hoehe:c.height};$('sv').src=s;$('sv').className=jePdf?'pdf':'';$('sv').hidden=false}$('fl').classList.add('ima');$('slt').textContent=jePdf?(d.name||'PDF')+' ✓ Замени':'Замени слику'}
+ catch{if(posao===ucitava){skini();greska('Ова датотека не може да се отвори. Изаберите слику или PDF.')}}})()};
+const PORUKE={code:'Овај линк више не важи. Затражите нови.',leer:'Изаберите датотеку или напишите поруку.',pdf:'PDF не може да се пошаље. Изаберите други.',bild:'Слика не може да се пошаље. Изаберите другу.',voll:'Данас је стигло превише новости. Покушајте сутра.'};
+$('f').onsubmit=async e=>{e.preventDefault();if($('go').disabled)return;$('go').disabled=true;$('go').textContent='Шаље се…';
+ try{const cekao=ucitava;await cekao;const q={was:'neu',code:kod,vorgang,text:$('text').value.trim(),pdf,...slika};
+ if(!slika&&!pdf&&!q.text){if($('sve').hidden)greska(PORUKE.leer);return}greska('');
+ if(!PROBA){let o;try{const c=new AbortController,z=setTimeout(()=>c.abort(),120000);
+  // text/plain, damit der Browser ohne Vorabfrage sendet; die beantwortet Google nicht
+  try{o=await(await fetch(API,{method:'POST',body:JSON.stringify(q),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',signal:c.signal})).json()}finally{clearTimeout(z)}}catch{o={}}
+  if(!o.ok){greska(PORUKE[o.fehler]||'Слање није успело. Проверите интернет и притисните поново „Пошаљи“.');return}}
+ $('kt').textContent=PROBA?'Проба је успела':'Хвала! Послато.';$('kp').textContent=PROBA?'Ништа није послато.':'Прво ћемо прегледати, па објавити у апликацији.';
+ $('f').hidden=true;$('kraj').hidden=false;scrollTo(0,0);$('kt').focus({preventScroll:true})
+ }finally{$('go').disabled=false;$('go').textContent='Пошаљи'}};
+$('jos').onclick=()=>{$('text').value='';skini();ucitava=null;vorgang=novi();greska('');$('kraj').hidden=true;$('f').hidden=false;scrollTo(0,0)};
+</script>
+</body>
+</html>
