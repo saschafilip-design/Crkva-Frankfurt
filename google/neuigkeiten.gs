@@ -1,5 +1,5 @@
 /**
- * Neuigkeiten der Gemeinde: nimmt Plakate und kurze Nachrichten aus formular.html an, legt sie in diese Tabelle
+ * Neuigkeiten der Gemeinde: nimmt Plakate, PDF-Dateien und kurze Nachrichten aus formular.html an, legt sie in diese Tabelle
  * und schickt eine E-Mail. Auf freigabe.html werden Datum und Titel bestätigt (das Datum liest Google vom Plakat ab),
  * erst danach bekommt die App den Eintrag.
  *
@@ -17,8 +17,9 @@
 const SEITE = 'https://saschafilip-design.github.io/Crkva-Frankfurt/';
 const ZONE = 'Europe/Berlin';
 const SPALTEN = ['id', 'token', 'eingegangen', 'status', 'datum', 'titel', 'text', 'bild', 'breite', 'hoehe',
-  'titel_de', 'text_de', 'titel_en', 'text_en', 'nachricht', 'nachricht_de', 'gelesen'];
+  'titel_de', 'text_de', 'titel_en', 'text_en', 'nachricht', 'nachricht_de', 'gelesen', 'pdf'];
 const BILD_MAX = 3000000; // Zeichen in Base64, etwa 2,2 MB
+const PDF_MAX = 14000000; // etwa 10 MB
 const AM_TAG = 40; // höchstens so viele Einträge am Tag, Google erlaubt 100 E-Mails am Tag
 
 function einrichten() {
@@ -71,6 +72,7 @@ function doPost(e) {
     const q = JSON.parse(e.postData.contents);
     if (q.was === 'neu') return json_(neu_(q));
     if (q.was === 'zeigen') return json_(zeigen_(q));
+    if (q.was === 'pdf') return json_(pdf_(q));
     if (q.was === 'lesen') return json_(lesen_(q));
     if (q.was === 'entscheiden') return json_(entscheiden_(q));
     return json_({ ok: false, fehler: 'was' });
@@ -86,11 +88,13 @@ function neu_(q) {
   const ein = einstellungen_();
   if (!ein.code || q.code !== ein.code) return { ok: false, fehler: 'code' };
   const nachricht = sauber_(q.text, 600);
-  if (!q.bild && !nachricht) return { ok: false, fehler: 'leer' };
+  if (!q.bild && !q.pdf && !nachricht) return { ok: false, fehler: 'leer' };
   if (q.bild && (typeof q.bild !== 'string' || q.bild.length > BILD_MAX || !/^\/9j\/[\w+\/=]+$/.test(q.bild)))
     return { ok: false, fehler: 'bild' };
+  if (q.pdf && (typeof q.pdf !== 'string' || q.pdf.length > PDF_MAX || !/^JVBERi[\w+\/=]+$/.test(q.pdf)))
+    return { ok: false, fehler: 'pdf' };
   const z = {}, nachricht_de = uebersetzen_(nachricht, 'de');
-  let blob = null;
+  let blob = null, pdf = null;
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -109,13 +113,17 @@ function neu_(q) {
       z.breite = Math.min(4000, Math.max(1, parseInt(q.breite, 10) || 1));
       z.hoehe = Math.min(4000, Math.max(1, parseInt(q.hoehe, 10) || 1));
     }
+    if (q.pdf) {
+      pdf = Utilities.newBlob(Utilities.base64Decode(q.pdf), 'application/pdf', 'datei-' + jetzt.slice(0, 10) + '.pdf');
+      z.pdf = ordner_().createFile(pdf).getId();
+    }
     // Der Apostroph sorgt dafür, dass Google alles als Text nimmt und nie als Formel oder Datum
     blatt_().appendRow(SPALTEN.map(k => "'" + z[k]));
   } finally {
     lock.releaseLock();
   }
   // Der Eintrag ist gespeichert; klappt die E-Mail nicht, soll das Formular trotzdem "angekommen" melden
-  try { mail_(z, blob, ein); } catch (err) { console.error(err); }
+  try { mail_(z, blob, pdf, ein); } catch (err) { console.error(err); }
   return { ok: true };
 }
 
@@ -124,9 +132,15 @@ function zeigen_(q) {
   if (!z) return { ok: false, fehler: 'token' };
   const r = { ok: true, eintrag: {
     status: z.status, eingegangen: z.eingegangen, nachricht: z.nachricht, nachricht_de: z.nachricht_de,
-    datum: z.datum, titel: z.titel, text: z.status === 'offen' ? z.nachricht : z.text, vorbei: !!z.datum && z.datum < heute_() } };
+    datum: z.datum, titel: z.titel, text: z.status === 'offen' ? z.nachricht : z.text, vorbei: !!z.datum && z.datum < heute_(), pdf: !!z.pdf } };
   if (z.bild) try { r.bild = bild_(z); } catch (err) { console.error(err); }
   return r;
+}
+
+// Das ganze PDF, nur mit dem Link aus der E-Mail; die App bekommt nur das Bild der ersten Seiten
+function pdf_(q) {
+  const z = mitToken_(q.token);
+  return z && z.pdf ? { ok: true, pdf: Utilities.base64Encode(DriveApp.getFileById(z.pdf).getBlob().getBytes()) } : { ok: false, fehler: 'token' };
 }
 
 // Liest das Plakat einmal ab und merkt sich den Text; liefert einen Vorschlag fürs Datum und die Zeilen für den Titel
@@ -201,20 +215,21 @@ function entscheiden_(q) {
   }
 }
 
-function mail_(z, blob, ein) {
+function mail_(z, blob, pdf, ein) {
   if (!ein.mails) return;
   const link = SEITE + 'freigabe.html#t=' + z.token;
   const h = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/\n/g, '<br>');
   const satz = 'Erscheint erst in der App, wenn du es freigibst.';
   const mail = {
     to: ein.mails, name: 'Kirchen-App',
-    subject: blob ? 'Neues Plakat für die Kirchen-App' : 'Neue Nachricht für die Kirchen-App',
+    subject: pdf ? 'Neues PDF für die Kirchen-App' : blob ? 'Neues Plakat für die Kirchen-App' : 'Neue Nachricht für die Kirchen-App',
     body: [z.nachricht, z.nachricht_de, satz, link].filter(Boolean).join('\n\n'),
     htmlBody: '<div style="font:17px/1.5 sans-serif;max-width:520px">' +
       (z.nachricht ? '<p>' + h(z.nachricht) + '</p>' : '') + (z.nachricht_de ? '<p style="color:#555">' + h(z.nachricht_de) + '</p>' : '') +
       '<p>' + satz + '</p><p><a href="' + link + '" style="display:inline-block;background:#7a1230;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">Ansehen und freigeben</a></p>' +
       (blob ? '<img src="cid:plakat" style="width:100%;max-width:420px" alt="Plakat">' : '') + '</div>'
   };
+  if (pdf) mail.attachments = [pdf];
   if (blob) mail.inlineImages = { plakat: blob };
   MailApp.sendEmail(mail);
 }
