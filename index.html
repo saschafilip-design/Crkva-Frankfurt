@@ -8,7 +8,7 @@
 <!-- Vorschau bei Facebook, WhatsApp usw. Bei neuer Adresse beide Links hier ändern. -->
 <meta property="og:type" content="website"><meta property="og:site_name" content="Crkva Frankfurt"><meta property="og:url" content="https://saschafilip-design.github.io/Crkva-Frankfurt/">
 <meta property="og:title" content="Храм Васкрсења Господњег, Франкфурт"><meta property="og:description" content="Апликација наше цркве: богослужења, календар и вести. App der serbisch-orthodoxen Kirche in Frankfurt.">
-<meta property="og:image" content="https://saschafilip-design.github.io/Crkva-Frankfurt/vorschau.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Иконостас храма"><meta property="og:locale" content="sr_RS"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://saschafilip-design.github.io/Crkva-Frankfurt/vorschau-symbol.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Златни крст, симбол апликације"><meta property="og:locale" content="sr_RS"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Klickbarer Prototyp einer Gemeinde-App für die Serbische Orthodoxe Kirche in Frankfurt am Main. Startbildschirm mit Kacheln, die je einen Bereich öffnen: Termine, einen Kirchenkalender mit Feiertagen, Slavas und Fastentagen, Gemeindeleben und Kontakt zu den Priestern. Auf Serbisch (kyrillisch und lateinisch), Deutsch und Englisch, in Marmor, Weinrot und Gold mit einem Auferstehungsfresko. Church app, parish app, crkveni kalendar.">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#7a1230"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="symbol-192.png"><link rel="apple-touch-icon" href="symbol-192.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Monomakh&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
@@ -766,7 +766,7 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
  for(const e of FRM)if(e[7]&&!BLD[e[5]])try{let r=c&&await c.match(u(e[5]));if(!r){const j=await(await fetch(ADR+'?bild='+encodeURIComponent(e[5]),{credentials:'omit'})).json();if(!j.ok)continue;r=new Response(Uint8Array.from(atob(j.bild),x=>x.charCodeAt(0)),{headers:{'Content-Type':'image/jpeg'}});if(c)await c.put(u(e[5]),r.clone())}BLD[e[5]]=URL.createObjectURL(await r.blob());draw()}catch{}
  if(neu&&c)for(const k of await c.keys())if(!FRM.some(e=>u(e[5])===k.url))c.delete(k)};
 if(ADR){lad();document.addEventListener('visibilitychange',()=>document.hidden||lad())}}
-const VER='2026-12-26-8';
+const VER='2026-12-26-9';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 let tag=+today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;upd();if(tag!==+today()){tag=+today();draw()}});upd();
 draw();
