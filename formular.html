@@ -16,99 +16,55 @@ h1,h2{font-family:Monomakh,Georgia,serif;font-weight:400;line-height:1.15;margin
 header{background:var(--wine);color:#fff;border-bottom:3px solid var(--gold);padding:18px}
 h1{font-size:28px}h2{font-size:26px}p{margin:0}header p{margin-top:6px}
 #proba{background:#ffe100;color:#111;font-weight:700;padding:8px 18px;text-align:center;line-height:1.3}
-form,#kraj{padding:20px 18px 44px;display:grid;gap:22px}
-label.t,legend{display:block;font-weight:700;font-size:20px;padding:0;margin-bottom:6px}
-.n{font-weight:500;color:var(--mut);font-size:17px}
-input:not([type=radio],[type=file]),textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;min-height:52px}
-textarea{display:block;min-height:104px;resize:vertical;field-sizing:content}
-fieldset{border:0;padding:0;margin:0}
-.izbor{display:grid;grid-template-columns:1fr 1fr;gap:10px}.izbor label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:8px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font-weight:700;line-height:1.2;cursor:pointer}
-.izbor input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.izbor label:has(:checked){background:var(--wine);border-color:var(--wine);color:#fff}
-:focus-visible,.izbor label:has(:focus-visible),#fl:focus-within{outline:3px solid var(--gold);outline-offset:2px}
-.b{font:inherit;font-weight:700;cursor:pointer;display:flex;width:100%;align-items:center;justify-content:center;min-height:56px;padding:8px 18px;border:0;border-radius:28px;background:var(--wine);color:#fff}
-.b.s{background:var(--soft);color:var(--wine)}.b:disabled{opacity:.6;cursor:default}
-.c{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}.c button{font:inherit;font-size:17px;min-height:44px;padding:4px 14px;border:0;border-radius:22px;background:var(--soft);color:var(--wine);font-weight:700;cursor:pointer}
-#fl{position:relative}#sl{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-#sv{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:10px}
-.g{color:#a3000f;font-weight:700;margin-top:6px}[aria-invalid=true]{border:2.5px solid #a3000f!important}
-#sve{background:#fbe3df;border-radius:12px;padding:12px 14px;margin:0}
-.k{background:var(--bg);border:1.5px solid #cfa85a;border-radius:18px;padding:14px 16px}
-.red{display:flex;gap:14px;align-items:flex-start}.d{flex:none;width:58px;text-align:center;background:var(--soft);border-radius:10px;padding:7px 2px;line-height:1.1;font-size:17px}.d b{display:block;font:400 25px/1 Monomakh,Georgia,serif}
-.red h3{margin:0;font:400 23px/1.15 Monomakh,Georgia,serif;overflow-wrap:anywhere}.red p{color:var(--mut);font-size:17.5px;white-space:pre-line;overflow-wrap:anywhere;margin-top:4px}.k img{display:block;width:100%;height:auto;border-radius:12px;margin-top:13px}
+form,#kraj{padding:18px 18px 40px;display:grid;gap:16px}
+label.t{display:block;font-weight:700;font-size:20px;margin-bottom:6px}.n{font-weight:500;color:var(--mut);font-size:17px}
+textarea{display:block;width:100%;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;min-height:84px;resize:vertical;field-sizing:content}
+#fl{position:relative;border:2.5px dashed var(--wine);border-radius:20px;background:var(--bg);min-height:250px;display:grid;place-items:center;text-align:center;padding:12px;color:var(--wine);font-weight:700;font-size:23px;line-height:1.2}
+#fl svg{display:block;margin:0 auto 12px;width:62px;height:62px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#fl.ima{border-style:solid;border-color:#cfa85a;font-size:19px}#fl.ima svg{display:none}#sl{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#sv{display:block;max-width:100%;max-height:52vh;border-radius:10px;margin-bottom:10px}
+.b{font:inherit;font-size:22px;font-weight:700;cursor:pointer;min-height:62px;padding:8px 18px;border:0;border-radius:31px;background:var(--wine);color:#fff}.b.s{font-size:19px;background:var(--soft);color:var(--wine)}.b:disabled{opacity:.6;cursor:default}
+:focus-visible,#fl:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+#sve{background:#fbe3df;color:#8c000d;font-weight:700;border-radius:12px;padding:12px 14px}
+#kraj{text-align:center;justify-items:center;padding-top:44px}#kraj svg{width:84px;height:84px;fill:none;stroke:var(--wine);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
 <header><h1>Новости за апликацију</h1><p>Храм Васкрсења Господњег, Франкфурт</p></header>
 <div id="proba" hidden>Ово је проба. Ништа се не шаље.</div>
 <form id="f" novalidate>
-<fieldset><legend>О чему је реч?</legend><div class="izbor"><label><input type="radio" name="art" value="dogadjaj" checked>Догађај</label><label><input type="radio" name="art" value="drugo">Друга новост</label></div>
-<p class="n" id="objas" style="margin-top:8px"></p></fieldset>
-<div><label class="t" for="titel" id="tl"></label><input id="titel" maxlength="70" autocomplete="off" required><p class="g" id="titel-g" hidden></p></div>
-<div class="dog"><label class="t" for="datum">Датум</label><input id="datum" type="date" required><p class="g" id="datum-g" hidden></p></div>
-<div class="dog"><label class="t" for="wann">Време <span class="n">(није обавезно)</span></label><input id="wann" maxlength="60" autocomplete="off" placeholder="нпр. 19:00"><div class="c"><button type="button" data-u="wann">после Свете литургије</button></div></div>
-<div class="dog"><label class="t" for="ort">Место <span class="n">(није обавезно)</span></label><input id="ort" maxlength="80" autocomplete="off"><div class="c"><button type="button" data-u="ort">Светосавска сала</button><button type="button" data-u="ort">у храму</button></div></div>
-<div><label class="t" for="text"><span id="xl"></span> <span class="n">(није обавезно)</span></label><textarea id="text" maxlength="600"></textarea></div>
-<div><span class="t" style="display:block;font-weight:700;font-size:20px;margin-bottom:6px">Плакат или слика <span class="n">(није обавезно)</span></span>
-<img id="sv" alt="Изабрана слика" hidden><div id="fl"><span class="b s" id="slt" aria-hidden="true">Изабери слику</span><input type="file" id="sl" accept="image/*" aria-label="Изабери плакат или слику"></div>
-<button type="button" class="b s" id="slx" style="margin-top:8px" hidden>Уклони слику</button><p class="g" id="sl-g" hidden></p>
-<p class="n" style="margin-top:8px">Ако се на слици виде деца, потребна је сагласност родитеља.</p></div>
-<div><label class="t" for="absender">Ваше име</label><input id="absender" maxlength="60" autocomplete="name" required><p class="g" id="absender-g" hidden></p><p class="n" style="margin-top:6px">Име виде само они који прегледају новости. У апликацији се не појављује.</p></div>
-<button type="button" class="b s" id="cir" hidden>Пребаци латиницу у ћирилицу</button>
-<p class="g" id="sve" role="alert" hidden></p>
+<div id="fl"><div><img id="sv" alt="Изабрани плакат" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg><span id="slt" aria-hidden="true">Додајте плакат или слику</span></div><input type="file" id="sl" accept="image/*" aria-label="Додајте плакат или слику"></div>
+<div><label class="t" for="text">Порука <span class="n">(није обавезно)</span></label><textarea id="text" maxlength="600"></textarea></div>
+<p id="sve" role="alert" hidden></p>
 <button class="b" id="go">Пошаљи</button>
 </form>
-<div id="kraj" hidden><div><h2 id="kt" tabindex="-1" style="outline:0"></h2><p id="kp" style="margin-top:8px"></p></div><div class="k" id="pr"></div><button class="b" id="jos">Унеси још једну новост</button></div>
+<div id="kraj" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.500 12.500l3 3 6-6.500"/></svg><h2 id="kt" tabindex="-1" style="outline:0"></h2><p id="kp"></p><button class="b s" id="jos">Пошаљи још нешто</button></div>
 <script src="adresse.js"></script>
 <script>
-const $=i=>document.getElementById(i),A=s=>[...document.querySelectorAll(s)];
-const API=typeof ADRESSE==='string'?ADRESSE:'',PROBA=!API;
+const $=i=>document.getElementById(i),API=typeof ADRESSE==='string'?ADRESSE:'',PROBA=!API;
 const get=k=>{try{return localStorage.getItem(k)||''}catch{return''}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 // Der Code kommt aus dem Link, den die Gemeinde bekommt, und bleibt auf dem Handy gespeichert
 const kod=(/[#&]k=([\w-]+)/.exec(location.hash)||[])[1]||get('kod');if(kod)put('kod',kod);
-$('proba').hidden=!PROBA;$('absender').value=get('ime');
+$('proba').hidden=!PROBA;
 const novi=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-let slika=null,vorgang=novi();
-const dog=()=>document.querySelector('[name=art]:checked').value==='dogadjaj';
-const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const vrsta=()=>{const d=dog();A('.dog').forEach(e=>e.hidden=!d);$('tl').textContent=d?'Назив догађаја':'Наслов';$('titel').placeholder=d?'нпр. Промоција књиге':'нпр. Промена времена богослужења';$('xl').textContent=d?'Кратак опис':'Порука';
- $('objas').textContent=d?'Прво га прегледамо. Затим се појављује у апликацији, а после тог дана сам нестаје.':'На пример промена времена, нова слика или телефон. Порука стиже нама, па је ми уносимо у апликацију.'};
-A('[name=art]').forEach(r=>r.onchange=vrsta);vrsta();$('datum').min=iso(new Date());
-A('[data-u]').forEach(b=>b.onclick=()=>{$(b.dataset.u).value=b.textContent});
-
-// Latinica -> ćirilica, samo na dugme
-const C2={lj:'љ',nj:'њ','dž':'џ'},C1=Object.fromEntries('a а,b б,v в,g г,d д,đ ђ,e е,ž ж,z з,i и,j ј,k к,l л,m м,n н,o о,p п,r р,s с,t т,ć ћ,u у,f ф,h х,c ц,č ч,š ш'.split(',').map(x=>x.split(' ')));
-const cir=s=>s.normalize('NFC').replace(/lj|nj|dž|[a-zđžćčš]/gi,m=>{const l=m.toLowerCase(),r=C2[l]||C1[l]||m;return m[0]===l[0]?r:r.toUpperCase()});
-const POLJA=['titel','wann','ort','text'];
-$('f').addEventListener('input',()=>{$('cir').hidden=!POLJA.some(p=>/[a-zđžćčš]{2}/i.test($(p).value))});
-$('cir').onclick=()=>{POLJA.forEach(p=>$(p).value=cir($(p).value));$('cir').hidden=true};
-
+let slika=null,vorgang=novi(),ucitava=null;
+const greska=t=>{$('sve').textContent=t;$('sve').hidden=!t};
+const skini=()=>{slika=null;$('sv').hidden=true;$('sv').removeAttribute('src');$('sl').value='';$('fl').classList.remove('ima');$('slt').textContent='Додајте плакат или слику'};
 // Bild auf dem Handy verkleinern; dabei fallen auch Aufnahmeort und andere Angaben aus dem Foto weg
-const greska=(id,t)=>{$(id+'-g').textContent=t;$(id+'-g').hidden=!t;const e=$(id);t?e.setAttribute('aria-invalid','true'):e.removeAttribute('aria-invalid')};
-const skini=()=>{slika=null;$('sv').hidden=$('slx').hidden=true;$('sv').removeAttribute('src');$('sl').value='';$('slt').textContent='Изабери слику'};
-$('slx').onclick=skini;
-let ucitava=null;
-$('sl').onchange=()=>{const d=$('sl').files[0];if(!d)return;greska('sl','');const posao=ucitava=(async()=>{const u=URL.createObjectURL(d);try{const m=new Image;m.src=u;await m.decode();const k=Math.min(1,1400/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);const s=c.toDataURL('image/jpeg',.84);if(posao!==ucitava)return;
- slika={bild:s.split(',')[1],breite:c.width,hoehe:c.height};$('sv').src=s;$('sv').hidden=$('slx').hidden=false;$('slt').textContent='Изабери другу слику'}catch{if(posao===ucitava){skini();greska('sl','Ова слика не може да се отвори. Изаберите другу или направите снимак екрана.')}}finally{URL.revokeObjectURL(u)}})()};
-
-const PORUKE={code:'Овај линк више не важи. Затражите нови.',datum:'Проверите датум.',pflicht:'Недостаје назив или име.',bild:'Слика не може да се пошаље. Изаберите другу.',voll:'Данас је стигло превише новости. Покушајте сутра.'};
-const pokazi=q=>{const p=$('pr');p.textContent='';const r=document.createElement('div');r.className='red';
- if(q.art==='dogadjaj'){const[g,m,d]=q.datum.split('-').map(Number),b=document.createElement('div');b.className='d';const x=document.createElement('b');x.textContent=d;b.append(x,'јан феб мар апр мај јун јул авг сеп окт нов дец'.split(' ')[m-1]);r.append(b)}
- const t=document.createElement('div'),h=document.createElement('h3'),o=document.createElement('p');h.textContent=q.titel;
- const dan=q.art==='dogadjaj'?['Недеља','Понедељак','Уторак','Среда','Четвртак','Петак','Субота'][new Date(q.datum+'T12:00').getDay()]:'';
- o.textContent=[[dan,q.wann].filter(Boolean).join(', '),q.ort,q.text].filter(Boolean).join('\n');t.append(h,o);r.append(t);p.append(r);if(q.bild){const i=new Image;i.src='data:image/jpeg;base64,'+q.bild;i.alt='';p.append(i)}};
-$('f').onsubmit=async e=>{e.preventDefault();if($('go').disabled)return;$('sve').hidden=true;$('go').disabled=true;$('go').textContent='Шаље се…';
- try{await ucitava;const d=dog(),q={was:'neu',code:kod,vorgang,art:d?'dogadjaj':'drugo',datum:d?$('datum').value:''};['titel','text','absender',...(d?['wann','ort']:[])].forEach(k=>q[k]=$(k).value.trim());Object.assign(q,slika);
- greska('titel',q.titel?'':d?'Упишите назив догађаја.':'Упишите наслов.');greska('datum',!d?'':!q.datum?'Изаберите датум.':q.datum<iso(new Date())?'Овај датум је прошао.':'');greska('absender',q.absender?'':'Упишите своје име.');
- const g=document.querySelector('[aria-invalid=true]:not(#sl)');if(g){g.focus();return}
- put('ime',q.absender);
+$('sl').onchange=()=>{const d=$('sl').files[0];if(!d)return;greska('');const posao=ucitava=(async()=>{const u=URL.createObjectURL(d);try{const m=new Image;m.src=u;await m.decode();const k=Math.min(1,1400/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);const s=c.toDataURL('image/jpeg',.84);if(posao!==ucitava)return;
+ slika={bild:s.split(',')[1],breite:c.width,hoehe:c.height};$('sv').src=s;$('sv').hidden=false;$('fl').classList.add('ima');$('slt').textContent='Замени слику'}catch{if(posao===ucitava){skini();greska('Ова слика не може да се отвори. Изаберите другу или направите снимак екрана.')}}finally{URL.revokeObjectURL(u)}})()};
+const PORUKE={code:'Овај линк више не важи. Затражите нови.',leer:'Додајте плакат или напишите поруку.',bild:'Слика не може да се пошаље. Изаберите другу.',voll:'Данас је стигло превише новости. Покушајте сутра.'};
+$('f').onsubmit=async e=>{e.preventDefault();if($('go').disabled)return;$('go').disabled=true;$('go').textContent='Шаље се…';
+ try{const cekao=ucitava;await cekao;const q={was:'neu',code:kod,vorgang,text:$('text').value.trim(),...slika};
+ if(!slika&&!q.text){if($('sve').hidden)greska(PORUKE.leer);return}greska('');
  if(!PROBA){let o;try{const c=new AbortController,z=setTimeout(()=>c.abort(),60000);
   // text/plain, damit der Browser ohne Vorabfrage sendet; die beantwortet Google nicht
   try{o=await(await fetch(API,{method:'POST',body:JSON.stringify(q),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',signal:c.signal})).json()}finally{clearTimeout(z)}}catch{o={}}
-  if(!o.ok){$('sve').textContent=PORUKE[o.fehler]||'Слање није успело. Проверите интернет и притисните поново „Пошаљи“. Ваш текст је сачуван.';$('sve').hidden=false;return}}
- $('kt').textContent=PROBA?'Проба је успела':'Хвала! Новост је послата.';$('kp').textContent=PROBA?(d?'Ништа није послато. Овако би догађај изгледао у апликацији:':'Ништа није послато. Ову поруку бисмо добили:'):d?'Прегледаћемо је, па ће се појавити у апликацији:':'Добили смо ову поруку:';
- pokazi(q);$('f').hidden=true;$('kraj').hidden=false;scrollTo(0,0);$('kt').focus({preventScroll:true})
+  if(!o.ok){greska(PORUKE[o.fehler]||'Слање није успело. Проверите интернет и притисните поново „Пошаљи“.');return}}
+ $('kt').textContent=PROBA?'Проба је успела':'Хвала! Послато.';$('kp').textContent=PROBA?'Ништа није послато.':'Прво ћемо прегледати, па објавити у апликацији.';
+ $('f').hidden=true;$('kraj').hidden=false;scrollTo(0,0);$('kt').focus({preventScroll:true})
  }finally{$('go').disabled=false;$('go').textContent='Пошаљи'}};
-$('jos').onclick=()=>{POLJA.concat('datum').forEach(k=>$(k).value='');skini();ucitava=null;vorgang=novi();$('cir').hidden=true;$('kraj').hidden=true;$('f').hidden=false;scrollTo(0,0)};
+$('jos').onclick=()=>{$('text').value='';skini();ucitava=null;vorgang=novi();greska('');$('kraj').hidden=true;$('f').hidden=false;scrollTo(0,0)};
 </script>
 </body>
 </html>

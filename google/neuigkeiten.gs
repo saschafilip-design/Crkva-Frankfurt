@@ -1,22 +1,23 @@
 /**
- * Neuigkeiten der Gemeinde: nimmt Einträge aus formular.html an, legt sie in diese Tabelle,
- * schickt eine E-Mail zur Freigabe und gibt der App nur freigegebene Veranstaltungen heraus.
+ * Neuigkeiten der Gemeinde: nimmt Plakate und kurze Nachrichten aus formular.html an, legt sie in diese Tabelle
+ * und schickt eine E-Mail. Auf freigabe.html werden Datum und Titel bestätigt (das Datum liest Google vom Plakat ab),
+ * erst danach bekommt die App den Eintrag.
  *
  * Einrichten (einmal, am Computer, im Google-Konto der Kirchen-App):
  *  1. Neue Google-Tabelle anlegen, dann Erweiterungen > Apps Script, diesen Text einfügen und speichern.
- *  2. Oben die Funktion "einrichten" wählen, "Ausführen", Zugriff erlauben.
- *  3. Bereitstellen > Neue Bereitstellung > Web-App. Ausführen als: Ich. Zugriff: Jeder.
- *  4. Die Adresse (endet auf /exec) in adresse.js eintragen.
- *  5. Den Link für die Gemeinde und die Einstellungen zeigt das Blatt "Einstellungen".
+ *  2. Links bei "Dienste" auf + und "Drive API" hinzufügen (liest das Plakat ab; ohne geht alles andere trotzdem).
+ *  3. Oben die Funktion "einrichten" wählen, "Ausführen", Zugriff erlauben.
+ *  4. Bereitstellen > Neue Bereitstellung > Web-App. Ausführen als: Ich. Zugriff: Jeder.
+ *  5. Die Adresse (endet auf /exec) in adresse.js eintragen.
+ *  6. Den Link für die Gemeinde und die Einstellungen zeigt das Blatt "Einstellungen".
  *
  * Funktionen mit _ am Ende sind von außen nicht aufrufbar.
  * Dieses Repository ist öffentlich: Codes, Namen und E-Mail-Adressen stehen nur in der Tabelle.
  */
 const SEITE = 'https://saschafilip-design.github.io/Crkva-Frankfurt/';
 const ZONE = 'Europe/Berlin';
-const SPALTEN = ['id', 'token', 'eingegangen', 'status', 'art', 'datum', 'titel', 'wann', 'ort', 'text',
-  'absender', 'bild', 'breite', 'hoehe', 'titel_de', 'wann_de', 'ort_de', 'text_de', 'titel_en', 'wann_en', 'ort_en', 'text_en'];
-const LAENGE = { titel: 70, wann: 60, ort: 80, text: 600, absender: 60 };
+const SPALTEN = ['id', 'token', 'eingegangen', 'status', 'datum', 'titel', 'text', 'bild', 'breite', 'hoehe',
+  'titel_de', 'text_de', 'titel_en', 'text_en', 'nachricht', 'nachricht_de', 'gelesen'];
 const BILD_MAX = 3000000; // Zeichen in Base64, etwa 2,2 MB
 const AM_TAG = 40; // höchstens so viele Einträge am Tag, Google erlaubt 100 E-Mails am Tag
 
@@ -32,11 +33,10 @@ function einrichten() {
   if (!ss.getSheetByName('Einstellungen')) {
     const code = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
     const s = ss.insertSheet('Einstellungen');
-    s.getRange(1, 1, 4, 2).setValues([
+    s.getRange(1, 1, 3, 2).setValues([
       ['Freigabe per E-Mail an (mehrere mit Komma)', Session.getEffectiveUser().getEmail()],
-      ['Veranstaltungen ohne Freigabe zeigen (ja/nein)', 'nein'],
       ['Code im Link (ändern = alter Link gilt nicht mehr)', "'" + code],
-      ['Link für die Gemeinde', '="' + SEITE + 'formular.html#k="&B3']
+      ['Link für die Gemeinde', '="' + SEITE + 'formular.html#k="&B2']
     ]);
     s.autoResizeColumns(1, 2);
   }
@@ -71,6 +71,7 @@ function doPost(e) {
     const q = JSON.parse(e.postData.contents);
     if (q.was === 'neu') return json_(neu_(q));
     if (q.was === 'zeigen') return json_(zeigen_(q));
+    if (q.was === 'lesen') return json_(lesen_(q));
     if (q.was === 'entscheiden') return json_(entscheiden_(q));
     return json_({ ok: false, fehler: 'was' });
   } catch (err) {
@@ -84,15 +85,12 @@ function doPost(e) {
 function neu_(q) {
   const ein = einstellungen_();
   if (!ein.code || q.code !== ein.code) return { ok: false, fehler: 'code' };
-  const z = { art: q.art === 'dogadjaj' ? 'dogadjaj' : 'drugo' };
-  Object.keys(LAENGE).forEach(k => { z[k] = sauber_(q[k], LAENGE[k]); });
-  z.datum = z.art === 'dogadjaj' ? String(q.datum || '') : '';
-  if (!z.titel || !z.absender) return { ok: false, fehler: 'pflicht' };
-  if (z.art === 'dogadjaj' && (!datumGueltig_(z.datum) || z.datum < heute_())) return { ok: false, fehler: 'datum' };
+  const nachricht = sauber_(q.text, 600);
+  if (!q.bild && !nachricht) return { ok: false, fehler: 'leer' };
   if (q.bild && (typeof q.bild !== 'string' || q.bild.length > BILD_MAX || !/^\/9j\/[\w+\/=]+$/.test(q.bild)))
     return { ok: false, fehler: 'bild' };
-
-  const uebersetzt = uebersetzen_(z);
+  const z = {}, nachricht_de = uebersetzen_(nachricht, 'de');
+  let blob = null;
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -103,44 +101,99 @@ function neu_(q) {
     if (vorgang && alle.some(x => x.id === vorgang)) return { ok: true };
     if (alle.filter(x => x.eingegangen.slice(0, 10) === jetzt.slice(0, 10)).length >= AM_TAG)
       return { ok: false, fehler: 'voll' };
-    Object.assign(z, uebersetzt, {
-      id: vorgang || Utilities.getUuid(), token: Utilities.getUuid(), eingegangen: jetzt,
-      status: z.art === 'dogadjaj' && ein.direkt ? 'ja' : 'offen', bild: '', breite: '', hoehe: ''
-    });
+    SPALTEN.forEach(k => { z[k] = ''; });
+    Object.assign(z, { id: vorgang || Utilities.getUuid(), token: Utilities.getUuid(), eingegangen: jetzt, status: 'offen', nachricht, nachricht_de });
     if (q.bild) {
-      const blob = Utilities.newBlob(Utilities.base64Decode(q.bild), 'image/jpeg', (z.datum || jetzt.slice(0, 10)) + '.jpg');
+      blob = Utilities.newBlob(Utilities.base64Decode(q.bild), 'image/jpeg', 'plakat-' + jetzt.slice(0, 10) + '.jpg');
       z.bild = ordner_().createFile(blob).getId();
       z.breite = Math.min(4000, Math.max(1, parseInt(q.breite, 10) || 1));
       z.hoehe = Math.min(4000, Math.max(1, parseInt(q.hoehe, 10) || 1));
     }
     // Der Apostroph sorgt dafür, dass Google alles als Text nimmt und nie als Formel oder Datum
     blatt_().appendRow(SPALTEN.map(k => "'" + z[k]));
-    CacheService.getScriptCache().remove('liste');
   } finally {
     lock.releaseLock();
   }
   // Der Eintrag ist gespeichert; klappt die E-Mail nicht, soll das Formular trotzdem "angekommen" melden
-  try { mail_(z, ein); } catch (err) { console.error(err); }
+  try { mail_(z, blob, ein); } catch (err) { console.error(err); }
   return { ok: true };
 }
 
 function zeigen_(q) {
   const z = mitToken_(q.token);
   if (!z) return { ok: false, fehler: 'token' };
-  const r = { ok: true, eintrag: fuerApp_(z) };
-  Object.assign(r.eintrag, { art: z.art, status: z.status, absender: z.absender, eingegangen: z.eingegangen, vorbei: z.art === 'dogadjaj' && z.datum < heute_() });
+  const r = { ok: true, eintrag: {
+    status: z.status, eingegangen: z.eingegangen, nachricht: z.nachricht, nachricht_de: z.nachricht_de,
+    datum: z.datum, titel: z.titel, text: z.status === 'offen' ? z.nachricht : z.text, vorbei: !!z.datum && z.datum < heute_() } };
   if (z.bild) try { r.bild = bild_(z); } catch (err) { console.error(err); }
   return r;
 }
 
+// Liest das Plakat einmal ab und merkt sich den Text; liefert einen Vorschlag fürs Datum und die Zeilen für den Titel
+function lesen_(q) {
+  const z = mitToken_(q.token);
+  if (!z) return { ok: false, fehler: 'token' };
+  let t = z.gelesen;
+  if (!t && z.bild) {
+    t = sauber_(plakatText_(z.bild), 3000) || '-';
+    setzen_(z, { gelesen: t });
+  }
+  const zeilen = t.split('\n').map(x => x.trim()).filter(x => x.length > 2 && x.length <= 70 && /[A-Za-zÀ-ž\u0400-\u04ff]{3}/.test(x));
+  return { ok: true, datum: datumAus_(t + '\n' + z.nachricht, heute_()), zeilen: zeilen.slice(0, 14) };
+}
+
+function plakatText_(id) {
+  let doc = null;
+  try {
+    doc = Drive.Files.create({ name: 'Plakat ablesen', mimeType: 'application/vnd.google-apps.document' },
+      DriveApp.getFileById(id).getBlob(), { ocrLanguage: 'sr', fields: 'id' });
+    return DocumentApp.openById(doc.id).getBody().getText();
+  } catch (err) {
+    console.error(err);
+    return '';
+  } finally {
+    if (doc) try { DriveApp.getFileById(doc.id).setTrashed(true); } catch (err) { console.error(err); }
+  }
+}
+
+// Frühestes Datum ab heute, z. B. 27.12.2026, 27.12. oder 27. децембар; leer, wenn keines dasteht
+function datumAus_(t, heute) {
+  const MON = ['јан|jan', 'феб|feb', 'мар|mar|mär', 'апр|apr', 'мај|maj|mai', 'јун|jun', 'јул|jul', 'авг|avg|aug', 'сеп|sep', 'окт|okt', 'нов|nov', 'дец|dec|dez'];
+  const gefunden = [];
+  const dazu = (tag, monat, jahr) => {
+    const zwei = n => String(n).padStart(2, '0');
+    let s = (jahr ? (jahr.length === 2 ? '20' + jahr : jahr) : heute.slice(0, 4)) + '-' + zwei(monat) + '-' + zwei(tag);
+    if (!jahr && s < heute) s = (Number(heute.slice(0, 4)) + 1) + s.slice(4);
+    if (datumGueltig_(s) && s >= heute) gefunden.push(s);
+  };
+  let m;
+  const zahl = /(?:^|[^\d.])(\d{1,2})\s?[.\/]\s?(\d{1,2})(?:\s?[.\/]\s?(20\d\d|\d\d(?![\d:.]))|\.)(?!\d)/g;
+  while ((m = zahl.exec(t))) dazu(m[1], m[2], m[3]);
+  const wort = /(?:^|[^\d.:])(\d{1,2})\.?\s+([A-Za-zä\u0400-\u04ff]{3,10})\.?(?:\s+(20\d\d))?/g;
+  while ((m = wort.exec(t))) {
+    const i = MON.findIndex(x => x.split('|').some(k => m[2].toLowerCase().indexOf(k) === 0));
+    if (i >= 0) dazu(m[1], i + 1, m[3]);
+  }
+  return gefunden.sort()[0] || '';
+}
+
 function entscheiden_(q) {
   if (q.status !== 'ja' && q.status !== 'nein') return { ok: false, fehler: 'status' };
+  const neu = { status: q.status };
+  if (q.status === 'ja') {
+    neu.datum = String(q.datum || '');
+    neu.titel = sauber_(q.titel, 70);
+    neu.text = sauber_(q.text, 600);
+    if (!datumGueltig_(neu.datum) || neu.datum < heute_()) return { ok: false, fehler: 'datum' };
+    if (!neu.titel) return { ok: false, fehler: 'titel' };
+    ['titel', 'text'].forEach(k => ['de', 'en'].forEach(l => { neu[k + '_' + l] = uebersetzen_(neu[k], l); }));
+  }
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const z = mitToken_(q.token);
     if (!z) return { ok: false, fehler: 'token' };
-    blatt_().getRange(z.zeile, SPALTEN.indexOf('status') + 1).setValue(q.status);
+    setzen_(z, neu);
     CacheService.getScriptCache().remove('liste');
     return { ok: true, status: q.status };
   } finally {
@@ -148,24 +201,21 @@ function entscheiden_(q) {
   }
 }
 
-function mail_(z, ein) {
+function mail_(z, blob, ein) {
   if (!ein.mails) return;
   const link = SEITE + 'freigabe.html#t=' + z.token;
-  const h = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const event = z.art === 'dogadjaj';
-  const zeilen = [event && z.datum.split('-').reverse().join('.'), z.wann, z.ort, z.text, 'Von: ' + z.absender].filter(Boolean);
-  const satz = !event ? 'Diese Nachricht erscheint nicht von selbst in der App.'
-    : z.status === 'ja' ? 'Steht schon in der App. Über den Link kannst du sie wieder herausnehmen.'
-    : 'Erscheint erst in der App, wenn du sie freigibst.';
+  const h = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/\n/g, '<br>');
+  const satz = 'Erscheint erst in der App, wenn du es freigibst.';
   const mail = {
     to: ein.mails, name: 'Kirchen-App',
-    subject: (event ? 'Neue Veranstaltung: ' : 'Neue Nachricht: ') + z.titel,
-    body: [z.titel].concat(zeilen, '', satz, link).join('\n'),
-    htmlBody: '<div style="font:17px/1.5 sans-serif;max-width:520px"><h2 style="margin:0">' + h(z.titel) + '</h2>' +
-      (z.titel_de ? '<p style="margin:0;color:#555">' + h(z.titel_de) + '</p>' : '') +
-      '<p>' + zeilen.map(h).join('<br>') + '</p><p>' + satz + '</p>' +
-      '<p><a href="' + link + '" style="display:inline-block;background:#7a1230;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">Ansehen und entscheiden</a></p></div>'
+    subject: blob ? 'Neues Plakat für die Kirchen-App' : 'Neue Nachricht für die Kirchen-App',
+    body: [z.nachricht, z.nachricht_de, satz, link].filter(Boolean).join('\n\n'),
+    htmlBody: '<div style="font:17px/1.5 sans-serif;max-width:520px">' +
+      (z.nachricht ? '<p>' + h(z.nachricht) + '</p>' : '') + (z.nachricht_de ? '<p style="color:#555">' + h(z.nachricht_de) + '</p>' : '') +
+      '<p>' + satz + '</p><p><a href="' + link + '" style="display:inline-block;background:#7a1230;color:#fff;padding:12px 22px;border-radius:24px;text-decoration:none;font-weight:bold">Ansehen und freigeben</a></p>' +
+      (blob ? '<img src="cid:plakat" style="width:100%;max-width:420px" alt="Plakat">' : '') + '</div>'
   };
+  if (blob) mail.inlineImages = { plakat: blob };
   MailApp.sendEmail(mail);
 }
 
@@ -177,8 +227,9 @@ function blatt_() { return tabelle_().getSheetByName('Einträge'); }
 function ordner_() { return DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('ordner')); }
 function heute_() { return Utilities.formatDate(new Date(), ZONE, 'yyyy-MM-dd'); }
 function bild_(z) { return Utilities.base64Encode(DriveApp.getFileById(z.bild).getBlob().getBytes()); }
-function sauber_(s, n) { return String(s == null ? '' : s).replace(/[|\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, n); }
-function oeffentlich_(z) { return z.art === 'dogadjaj' && z.status === 'ja' && datumGueltig_(z.datum) && z.datum >= heute_(); }
+function sauber_(s, n) { return String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/[|\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, n); }
+function oeffentlich_(z) { return z.status === 'ja' && datumGueltig_(z.datum) && z.datum >= heute_(); }
+function setzen_(z, neu) { Object.keys(neu).forEach(k => blatt_().getRange(z.zeile, SPALTEN.indexOf(k) + 1).setValue("'" + neu[k])); }
 
 function datumGueltig_(s) {
   const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s);
@@ -188,8 +239,8 @@ function datumGueltig_(s) {
 }
 
 function einstellungen_() {
-  const w = tabelle_().getSheetByName('Einstellungen').getRange(1, 2, 3, 1).getValues().map(r => String(r[0]).trim());
-  return { mails: w[0], direkt: /^ja$/i.test(w[1]), code: w[2] };
+  const w = tabelle_().getSheetByName('Einstellungen').getRange(1, 2, 2, 1).getValues().map(r => String(r[0]).trim());
+  return { mails: w[0], code: w[1] };
 }
 
 function zeilen_() {
@@ -205,27 +256,13 @@ function zeilen_() {
 
 function mitToken_(t) { return typeof t === 'string' && t.length > 20 ? zeilen_().find(z => z.token === t) : null; }
 
-// Nur diese Felder verlassen die Tabelle, nie Absender oder Token
+// Nur diese Felder verlassen die Tabelle, nie das Token oder die ursprüngliche Nachricht
 function fuerApp_(z) {
   const drei = k => [z[k], z[k + '_de'] || z[k], z[k + '_en'] || z[k]];
-  return { id: z.id, datum: z.datum, titel: drei('titel'), wann: drei('wann'), ort: drei('ort'), text: drei('text'),
-    bild: z.bild ? [Number(z.breite), Number(z.hoehe)] : null };
+  return { id: z.id, datum: z.datum, titel: drei('titel'), text: drei('text'), bild: z.bild ? [Number(z.breite), Number(z.hoehe)] : null };
 }
 
-function uebersetzen_(z) {
-  const r = {};
-  ['titel', 'wann', 'ort', 'text'].forEach(k => ['de', 'en'].forEach(l => {
-    r[k + '_' + l] = '';
-    const fest = FEST[z[k]];
-    if (fest) r[k + '_' + l] = fest[l];
-    else if (/[^\d\s.:,\-]/.test(z[k])) try { r[k + '_' + l] = sauber_(LanguageApp.translate(z[k], 'sr', l), 900); } catch (err) { console.error(err); }
-  }));
-  return r;
+function uebersetzen_(t, sprache) {
+  if (!/[^\d\s.:,\-]/.test(t)) return '';
+  try { return sauber_(LanguageApp.translate(t, 'sr', sprache), 900); } catch (err) { console.error(err); return ''; }
 }
-
-// Vorschläge aus dem Formular, mit denselben Übersetzungen wie in der App
-const FEST = {
-  'после Свете литургије': { de: 'nach der Göttlichen Liturgie', en: 'after the Divine Liturgy' },
-  'Светосавска сала': { de: 'Sveti-Sava-Saal', en: 'Saint Sava Hall' },
-  'у храму': { de: 'in der Kirche', en: 'in the church' }
-};

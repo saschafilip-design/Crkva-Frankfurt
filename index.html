@@ -451,7 +451,7 @@ const EVT=[[D(2026,12,27),'Промоција књига|Buchvorstellung','Пр�
 // Freigegebene Veranstaltungen aus dem Formular (formular.html). Zuletzt geladener Stand bleibt auf dem Handy, damit es auch ohne Internet geht.
 let FRM=[];const BLD={};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const frm=a=>FRM=(Array.isArray(a)?a:[]).flatMap(e=>{try{const[y,m,d]=e.datum.split('-').map(Number),j=x=>x.some(Boolean)?x.map(t=>String(t).replaceAll('|',' ')).join('|'):'';return y&&m&&d&&/^[\w-]+$/.test(e.id)?[[D(y,m,d),j(e.titel),j(e.titel),j(e.wann),j(e.ort),e.bild?e.id:'',j(e.text),e.bild]]:[]}catch{return[]}});
+const frm=a=>FRM=(Array.isArray(a)?a:[]).flatMap(e=>{try{const[y,m,d]=e.datum.split('-').map(Number),j=x=>x.some(Boolean)?x.map(t=>String(t).replaceAll('|',' ')).join('|'):'';return y&&m&&d&&/^[\w-]+$/.test(e.id)?[[D(y,m,d),j(e.titel),j(e.titel),'','',e.bild?e.id:'',j(e.text),e.bild]]:[]}catch{return[]}});
 const evt=()=>[...EVT,...FRM].filter(e=>e[0]>=today()).sort((a,b)=>a[0]-b[0]);
 const ADR=typeof ADRESSE==='string'?ADRESSE:'';try{if(ADR)frm(JSON.parse(get('frm','[]')))}catch{}
 const hm=a=>a.getHours()+':'+String(a.getMinutes()).padStart(2,'0')+(L==='de'?' Uhr':'');

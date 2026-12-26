@@ -14,27 +14,42 @@ header{background:#7a1230;color:#fff;border-bottom:3px solid #dcb052;padding:16p
 main{padding:20px 18px 44px;display:grid;gap:16px}p,h1{margin:0}h1{font:400 27px/1.15 Monomakh,Georgia,serif;overflow-wrap:anywhere}
 .k{background:#fffdf9;border:1.5px solid #cfa85a;border-radius:18px;padding:16px;display:grid;gap:12px}.k p{white-space:pre-line;overflow-wrap:anywhere}.k img{display:block;width:100%;height:auto;border-radius:12px}
 .m{color:#46342a;font-size:17.5px}.b{font:inherit;font-weight:700;cursor:pointer;min-height:56px;padding:8px 18px;border:0;border-radius:28px;background:#7a1230;color:#fff}.b.s{background:#f1e7d9;color:#7a1230}.b:disabled{opacity:.6}
-#st{font-weight:700}:focus-visible{outline:3px solid #dcb052;outline-offset:2px}
+#st{font-weight:700}label{display:block;font-weight:700;margin-bottom:5px}input,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1.5px solid #b89a6c;border-radius:12px;padding:11px 13px;min-height:52px}textarea{display:block;min-height:84px;field-sizing:content}
+#fo{display:grid;gap:16px}#zl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#zl button{font:inherit;font-size:17px;min-height:44px;padding:4px 14px;border:0;border-radius:22px;background:#f1e7d9;color:#7a1230;font-weight:700;cursor:pointer;text-align:left;overflow-wrap:anywhere}:focus-visible{outline:3px solid #dcb052;outline-offset:2px}
 </style>
 </head>
 <body>
 <header>Freigabe für die Kirchen-App</header>
-<main><p id="st" role="status">Wird geladen …</p><div class="k" id="k" hidden><h1 id="ti" lang="sr"></h1><p id="tx" lang="sr"></p><img id="bi" alt="Plakat oder Bild" hidden><div><p class="m"><b>Automatisch übersetzt</b></p><p class="m" id="de"></p></div><p class="m" id="von"></p></div>
-<button class="b" id="ja" hidden>Freigeben</button><button class="b s" id="nein" hidden></button></main>
+<main><p id="st" role="status">Wird geladen …</p>
+<div class="k" id="k" hidden><img id="bi" alt="Plakat" hidden><p id="na" lang="sr" hidden></p><p class="m" id="nd" hidden></p><p class="m" id="von"></p></div>
+<div id="fo" hidden><div><label for="datum">Datum</label><input type="date" id="datum"><p class="m" id="dh" style="margin-top:5px"></p></div>
+<div><label for="titel">Titel auf Serbisch</label><input id="titel" lang="sr" maxlength="70" autocomplete="off"><div id="zl" hidden></div></div>
+<div id="txd" hidden><label for="text">Text in der App <span class="m">(kann leer bleiben)</span></label><textarea id="text" lang="sr" maxlength="600"></textarea></div>
+<p class="m" id="kind" hidden>Sind auf dem Bild Kinder gut zu erkennen? Dann bitte vorher klären, ob die Eltern einverstanden sind.</p></div>
+<p id="fe" role="alert" style="color:#8c000d;font-weight:700" hidden></p>
+<button class="b" id="ja" hidden>In die App</button><button class="b s" id="nein" hidden></button></main>
 <script src="adresse.js"></script>
 <script>
 const $=i=>document.getElementById(i),API=typeof ADRESSE==='string'?ADRESSE:'',token=(/[#&]t=([\w-]+)/.exec(location.hash)||[])[1];
 const frag=async q=>{try{return await(await fetch(API,{method:'POST',body:JSON.stringify({token,...q}),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit'})).json()}catch{return{}}};
+const fehler=t=>{$('fe').textContent=t;$('fe').hidden=!t};
 let e;
-const zeig=()=>{const ev=e.art==='dogadjaj',s=e.status;
- $('st').textContent=!ev?'Eine Nachricht der Gemeinde. Sie erscheint nicht von selbst in der App.':e.vorbei?'Dieser Termin ist vorbei und steht nicht mehr in der App.':s==='ja'?'✓ Steht in der App.':s==='nein'?'Steht nicht in der App.':'Soll diese Veranstaltung in die App?';
- $('ja').hidden=!ev||e.vorbei||s==='ja';$('nein').hidden=!ev||e.vorbei||s==='nein';$('nein').textContent=s==='ja'?'Wieder aus der App nehmen':'Nicht zeigen'};
-const setz=async status=>{$('ja').disabled=$('nein').disabled=true;const r=await frag({was:'entscheiden',status});$('ja').disabled=$('nein').disabled=false;if(r.ok){e.status=r.status;zeig()}else $('st').textContent='Das hat nicht geklappt. Bitte prüf dein Internet und tipp noch einmal.'};
+const zeig=()=>{const s=e.status;$('st').textContent=e.vorbei&&s==='ja'?'Dieser Termin ist vorbei und steht nicht mehr in der App.':s==='ja'?'✓ Steht in der App.':s==='nein'?'Steht nicht in der App.':'Soll das in die App?';
+ $('fo').hidden=s==='ja';$('ja').hidden=s==='ja';$('nein').hidden=s==='nein'||s==='ja'&&e.vorbei;$('nein').textContent=s==='ja'?'Wieder aus der App nehmen':'Nicht zeigen'};
+const setz=async status=>{fehler('');if(status==='ja'&&!$('datum').value)return fehler('Bitte wähl ein Datum.');if(status==='ja'&&!$('titel').value.trim())return fehler('Bitte gib einen Titel ein.');
+ $('ja').disabled=$('nein').disabled=true;const r=await frag({was:'entscheiden',status,datum:$('datum').value,titel:$('titel').value,text:$('text').value});$('ja').disabled=$('nein').disabled=false;
+ if(r.ok){e.status=r.status;e.vorbei=false;zeig();scrollTo(0,0)}else fehler(r.fehler==='datum'?'Dieses Datum ist schon vorbei.':'Das hat nicht geklappt. Bitte prüf dein Internet und tipp noch einmal.')};
 $('ja').onclick=()=>setz('ja');$('nein').onclick=()=>setz('nein');
+// Zeilen vom Plakat antippen statt schreiben; GROSSBUCHSTABEN werden normal geschrieben
+const dazu=z=>{if(z===z.toUpperCase())z=z.toLowerCase();const a=$('titel').value.trim();if(!a)z=z[0].toUpperCase()+z.slice(1);$('titel').value=(a+' '+z).trim().slice(0,70)};
 (async()=>{const r=API&&token?await frag({was:'zeigen'}):{fehler:'token'};if(!r.ok){$('st').textContent=r.fehler==='token'?'Dieser Link ist ungültig. Bitte öffne ihn direkt aus der E-Mail.':'Das hat nicht geklappt. Bitte prüf dein Internet und lade die Seite neu.';return}
- e=r.eintrag;const tag=e.datum?new Date(e.datum+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'',t=i=>[e.wann[i],e.ort[i],e.text[i]].filter(Boolean).join('\n');
- $('ti').textContent=e.titel[0];$('tx').textContent=[tag,t(0)].filter(Boolean).join('\n');$('de').textContent=[e.titel[1],t(1)].filter(Boolean).join('\n');$('von').textContent=`Von ${e.absender}, eingegangen am ${e.eingegangen.slice(0,10).split('-').reverse().join('.')} um ${e.eingegangen.slice(11)} Uhr`;
- if(r.bild){$('bi').src='data:image/jpeg;base64,'+r.bild;$('bi').hidden=false}$('k').hidden=false;zeig()})();
+ e=r.eintrag;if(r.bild){$('bi').src='data:image/jpeg;base64,'+r.bild;$('bi').hidden=$('kind').hidden=false}
+ for(const[i,t]of[['na',e.nachricht],['nd',e.nachricht_de&&'Übersetzt: '+e.nachricht_de]]){$(i).textContent=t||'';$(i).hidden=!t}
+ $('von').textContent=`Eingegangen am ${e.eingegangen.slice(0,10).split('-').reverse().join('.')} um ${e.eingegangen.slice(11)} Uhr`;
+ $('datum').value=e.datum;$('titel').value=e.titel;$('text').value=e.text;$('txd').hidden=!e.nachricht;$('k').hidden=false;zeig();
+ if(e.datum)return;$('dh').textContent=r.bild?'Das Plakat wird gerade abgelesen …':'';const l=await frag({was:'lesen'});
+ if(l.datum&&!$('datum').value){$('datum').value=l.datum;$('dh').textContent='Automatisch abgelesen. Bitte mit dem Plakat vergleichen.'}else $('dh').textContent=$('datum').value?'':'Kein Datum erkannt. Bitte selbst wählen.';
+ if(l.zeilen&&l.zeilen.length){$('zl').append(...l.zeilen.map(z=>{const b=document.createElement('button');b.type='button';b.lang='sr';b.textContent=z;b.onclick=()=>dazu(z);return b}));$('zl').hidden=false}})();
 </script>
 </body>
 </html>
