@@ -461,8 +461,13 @@ const EVT=[[D(2026,12,27),'Материце|Materice, Sonntag der Mütter','Ма
  [D(2026,12,27),'Промоција књига|Buchvorstellung','Промоција књига Маје Ковачевић|Buchvorstellung von Maja Kovačević','после Свете литургије|nach der Göttlichen Liturgie','Светосавска сала при храму на Галусу|Sveti-Sava-Saal an der Kirche im Gallus','promocija-2026-12-27.jpg']];
 // Freigegebene Veranstaltungen aus dem Formular (formular.html). Zuletzt geladener Stand bleibt auf dem Handy, damit es auch ohne Internet geht.
 let FRM=[];const BLD={};
+// Festnamen, die Google wörtlich und falsch übersetzt (Материце wird sonst zu „Gebärmutter“)
+const FEST={materice:['Materice, Sonntag der Mütter','Materice, Mothers’ Sunday'],oci:['Oci, Sonntag der Väter','Oci, Fathers’ Sunday'],ocevi:['Oci, Sonntag der Väter','Oci, Fathers’ Sunday'],detinjci:['Detinjci, Sonntag der Kinder','Detinjci, Children’s Sunday'],'badnje vece':['Heiliger Abend','Christmas Eve'],'badnji dan':['Heiliger Abend','Christmas Eve'],slava:['Slava, Patronatsfest','Slava, patron saint’s day']};
+const fest=x=>{const f=FEST[lat(String(x[0])).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()];return f?[x[0],...f]:x};
+// Doppelt: dasselbe Plakat steht schon in EVT
+const DOPPELT=['735a413cb2409279a9534becf8139915'];
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const frm=a=>FRM=(Array.isArray(a)?a:[]).flatMap(e=>{try{const[y,m,d]=e.datum.split('-').map(Number),j=x=>x.some(Boolean)?x.map(t=>String(t).replaceAll('|',' ')).join('|'):'';return y&&m&&d&&/^[\w-]+$/.test(e.id)?[[D(y,m,d),j(e.titel),j(e.titel),'','',e.bild?e.id:'',j(e.text),e.bild]]:[]}catch{return[]}});
+const frm=a=>FRM=(Array.isArray(a)?a:[]).flatMap(e=>{try{const[y,m,d]=e.datum.split('-').map(Number),j=x=>x.some(Boolean)?x.map(t=>String(t).replaceAll('|',' ')).join('|'):'';return y&&m&&d&&/^[\w-]+$/.test(e.id)&&!DOPPELT.includes(e.id)?[[D(y,m,d),j(fest(e.titel)),j(fest(e.titel)),'','',e.bild?e.id:'',j(e.text),e.bild]]:[]}catch{return[]}});
 const evt=()=>[...EVT,...FRM].filter(e=>e[0]>=today()).sort((a,b)=>a[0]-b[0]);
 const ADR=typeof ADRESSE==='string'?ADRESSE:'';try{if(ADR)frm(JSON.parse(get('frm','[]')))}catch{}
 const hm=a=>a.getHours()+':'+String(a.getMinutes()).padStart(2,'0')+(L==='de'?' Uhr':'');
@@ -779,7 +784,7 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
  for(const e of FRM)if(e[7]&&!BLD[e[5]])try{let r=c&&await c.match(u(e[5]));if(!r){const j=await(await fetch(ADR+'?bild='+encodeURIComponent(e[5]),{credentials:'omit'})).json();if(!j.ok)continue;r=new Response(Uint8Array.from(atob(j.bild),x=>x.charCodeAt(0)),{headers:{'Content-Type':'image/jpeg'}});if(c)await c.put(u(e[5]),r.clone())}BLD[e[5]]=URL.createObjectURL(await r.blob());draw()}catch{}
  if(neu&&c)for(const k of await c.keys())if(!FRM.some(e=>u(e[5])===k.url))c.delete(k)};
 if(ADR){lad();document.addEventListener('visibilitychange',()=>document.hidden||lad())}}
-const VER='2026-12-27-1';
+const VER='2026-12-27-2';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 let tag=+today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;upd();if(tag!==+today()){tag=+today();draw()}});upd();
 draw();
