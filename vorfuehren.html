@@ -73,10 +73,10 @@ const ladeFormular=async()=>{try{const r=await fetch('vorfuehren-formular.html')
 form.addEventListener('load',()=>{if(form.srcdoc)einrichten(form)});
 
 // Probe-Eintrag in der gezeigten App unter „Вести“ eintragen. Nur in diesem Fenster, nichts wird gespeichert.
-const TX={sr:['Концерт духовне музике','Недеља, 17:00','Сала испод храма','Ваш плакат','Порука','+ још','Ново'],
- 'sr-Latn':['Koncert duhovne muzike','Nedelja, 17:00','Sala ispod hrama','Vaš plakat','Poruka','+ još','Novo'],
- de:['Konzert geistlicher Musik','Sonntag, 17:00 Uhr','Saal unter der Kirche','Euer Plakat','Nachricht','+ noch','Neu'],
- en:['Concert of sacred music','Sunday, 17:00','Hall below the church','Your poster','Message','+','New']};
+const TX={sr:['Концерт духовне музике','Недеља, 17:00','Сала испод храма','Ваша објава','Обавештење','+ још','Ново'],
+ 'sr-Latn':['Koncert duhovne muzike','Nedelja, 17:00','Sala ispod hrama','Vaša objava','Obaveštenje','+ još','Novo'],
+ de:['Konzert geistlicher Musik','Sonntag, 17:00 Uhr','Saal unter der Kirche','Eure Neuigkeit','Mitteilung','+ noch','Neu'],
+ en:['Concert of sacred music','Sunday, 17:00','Hall below the church','Your news','Notice','+','New']};
 let waechter;
 const eintragen=()=>{if(!probe)return;const d=app.contentDocument,q=i=>d.getElementById(i),l=d.documentElement.lang,t=TX[l]||TX.sr,ev=q('ev'),E=(n,x,c)=>{const e=d.createElement(n);if(x)e.textContent=x;if(c)e.className=c;return e};
  waechter.disconnect();
@@ -100,7 +100,7 @@ const speichere=async d=>{const st=$('stand');if(!navigator.onLine){st.textConte
  try{st.textContent='Wird für ohne Internet gespeichert …';
   await navigator.serviceWorker.ready;
   if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));
-  const l=new Set([location.pathname,'vorfuehren-formular.html','symbol-192.png']);
+  const l=new Set([location.pathname,'vorfuehren-formular.html','pdf/pdf.min.js','pdf/pdf.worker.min.js','symbol-192.png']);
   d.querySelectorAll('img[src]').forEach(i=>l.add(i.src));d.querySelectorAll('[data-src]').forEach(i=>l.add(new URL(i.dataset.src,d.baseURI).href));
   const a=await Promise.all([...l].map(u=>fetch(u)));if(a.some(r=>!r.ok))throw Error();
   await Promise.all(['700 20px Almendra','20px Monomakh','400 20px "Alegreya Sans"','500 20px "Alegreya Sans"','700 20px "Alegreya Sans"'].map(f=>d.fonts.load(f,'Aäčђљ')));

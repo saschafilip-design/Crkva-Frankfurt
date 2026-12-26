@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#7a1230">
 <title>Новости за апликацију (проба)</title>
-<!-- Probe des Neuigkeiten-Formulars nur für die Vorführung. Wird von vorfuehren.html in den Handyrahmen geladen und verschickt nie etwas. -->
+<link rel="icon" href="symbol-192.png">
+<!-- Probe des Neuigkeiten-Formulars (formular.html) nur für die Vorführung. Wird von vorfuehren.html in den Handyrahmen geladen und verschickt nie etwas. -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Monomakh&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light;--bg:#fffdf9;--ink:#1c0e09;--mut:#46342a;--wine:#7a1230;--soft:#f1e7d9;--line:#b89a6c;--gold:#dcb052}
@@ -16,13 +17,14 @@ h1,h2{font-family:Monomakh,Georgia,serif;font-weight:400;line-height:1.15;margin
 header{background:var(--wine);color:#fff;border-bottom:3px solid var(--gold);padding:18px}
 h1{font-size:28px}h2{font-size:26px}p{margin:0}header p{margin-top:6px}
 #proba{background:#ffe100;color:#111;font-weight:700;padding:8px 18px;text-align:center;line-height:1.3}
+h2.t{font-size:24px;margin-bottom:8px}#ili{display:flex;align-items:center;gap:14px;font-weight:700;font-size:20px;color:var(--wine)}#ili::before,#ili::after{content:"";flex:1;border-top:1.5px solid var(--line)}
 form,#kraj{padding:18px 18px 40px;display:grid;gap:16px}
 label.t{display:block;font-weight:700;font-size:20px;margin-bottom:6px}.n{font-weight:500;color:var(--mut);font-size:17px}
-textarea{display:block;width:100%;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;min-height:84px;resize:vertical;field-sizing:content}
-#fl{position:relative;border:2.5px dashed var(--wine);border-radius:20px;background:var(--bg);min-height:250px;display:grid;place-items:center;text-align:center;padding:12px;color:var(--wine);font-weight:700;font-size:23px;line-height:1.2}
-#fl svg{display:block;margin:0 auto 12px;width:62px;height:62px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-#fl.ima{border-style:solid;border-color:#cfa85a;font-size:19px}#fl.ima svg{display:none}#sl{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-#sv{display:block;max-width:100%;max-height:52vh;border-radius:10px;margin-bottom:10px}
+textarea{display:block;width:100%;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;min-height:130px;resize:vertical;field-sizing:content}
+#fl{position:relative;border:2.5px dashed var(--wine);border-radius:20px;background:var(--bg);min-height:176px;display:grid;place-items:center;text-align:center;padding:12px;color:var(--wine);font-weight:700;font-size:22px;line-height:1.2}
+#fl svg{display:block;margin:0 auto 8px;width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#sv.pdf{width:100%;height:38vh;object-fit:cover;object-position:top}#fl.ima>div{width:100%}#sv{margin-inline:auto}#fl.ima{border-style:solid;border-color:#cfa85a;font-size:19px}#fl.ima svg{display:none}#sl{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#sv{display:block;max-width:100%;max-height:44vh;border-radius:10px;margin-bottom:10px}
 .b{font:inherit;font-size:22px;font-weight:700;cursor:pointer;min-height:62px;padding:8px 18px;border:0;border-radius:31px;background:var(--wine);color:#fff}.b.s{font-size:19px;background:var(--soft);color:var(--wine)}.b:disabled{opacity:.6;cursor:default}
 :focus-visible,#fl:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 #sve{background:#fbe3df;color:#8c000d;font-weight:700;border-radius:12px;padding:12px 14px}
@@ -36,20 +38,38 @@ textarea{display:block;width:100%;font:inherit;color:inherit;background:var(--bg
 <header><h1>Новости за апликацију</h1><p>Храм Васкрсења Господњег, Франкфурт</p></header>
 <div id="proba">Ово је проба. Ништа се не шаље.</div>
 <form id="f" novalidate>
-<div id="fl"><div><img id="sv" alt="Изабрани плакат" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg><span id="slt" aria-hidden="true">Додајте плакат или слику</span></div><input type="file" id="sl" accept="image/*" aria-label="Додајте плакат или слику"></div>
-<div><label class="t" for="text">Порука <span class="n">(није обавезно)</span></label><textarea id="text" maxlength="600"></textarea></div>
+<div><h2 class="t">Пошаљите датотеку</h2>
+<div id="fl"><div><img id="sv" alt="Изабрана датотека" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 15v5h16v-5"/></svg><span id="slt" aria-hidden="true"></span></div><input type="file" id="sl" accept="image/*,application/pdf,.pdf" aria-label="Изаберите плакат, слику или PDF"></div></div>
+<div id="ili">или</div>
+<div><h2 class="t"><label for="text">Напишите поруку</label></h2><textarea id="text" maxlength="600" placeholder="нпр. промена времена, обавештење, исправка…"></textarea></div>
 <p id="sve" role="alert" hidden></p>
 <button class="b" id="go">Пошаљи</button>
 </form>
 <div id="kraj" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.500 12.500l3 3 6-6.500"/></svg><h2 id="kt" tabindex="-1" style="outline:0"></h2><p id="kp"></p><button class="b" id="uapp">Погледај у апликацији</button><button class="b s" id="jos">Пошаљи још нешто</button></div>
-<div id="izb" role="dialog" aria-labelledby="izt" hidden><div><h2 id="izt">Изаберите слику</h2><button id="prm"><img alt=""><span>Пример плаката</span></button><button class="b s" id="dru">Друга слика са рачунара</button><button class="b s" id="ods">Одустани</button></div></div>
+<div id="izb" role="dialog" aria-labelledby="izt" hidden><div><h2 id="izt">Изаберите датотеку</h2><button id="prm"><img alt=""><span>Пример плаката</span></button><button class="b s" id="dru">Друга слика или PDF</button><button class="b s" id="ods">Одустани</button></div></div>
 <script>
 const $=i=>document.getElementById(i);
-let slika=null,primer=null,ucitava=null,birac=false;
+let slika=null,pdf='',ucitava=null,primer=null,birac=false;
 const greska=t=>{$('sve').textContent=t;$('sve').hidden=!t};
-const pokazi=s=>{slika=s;$('sv').src=s.src;$('sv').hidden=false;$('fl').classList.add('ima');$('slt').textContent='Замени слику';greska('')};
-const skini=()=>{slika=null;$('sv').hidden=true;$('sv').removeAttribute('src');$('sl').value='';$('fl').classList.remove('ima');$('slt').textContent='Додајте плакат или слику'};
-
+const skini=()=>{slika=null;pdf='';$('sv').hidden=true;$('sv').removeAttribute('src');$('sl').value='';$('fl').classList.remove('ima');$('slt').textContent='Плакат, слика или PDF'};skini();
+const platno=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);return[c,x]};
+// Bild auf dem Handy verkleinern; dabei fallen auch Aufnahmeort und andere Angaben aus dem Foto weg
+const izSlike=async d=>{const u=URL.createObjectURL(d);try{const m=new Image;m.src=u;await m.decode();const k=Math.min(1,1400/Math.max(m.naturalWidth,m.naturalHeight)),[c,x]=platno(m.naturalWidth*k,m.naturalHeight*k);x.drawImage(m,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(u)}};
+// PDF: die ersten drei Seiten als ein Bild untereinander, das zeigt später die App. pdf.js wird nur geladen, wenn jemand ein PDF wählt.
+const skripta=u=>new Promise((da,ne)=>{const s=document.createElement('script');s.src=u;s.onload=da;s.onerror=ne;document.head.append(s)});
+const izPdf=async d=>{if(!window.pdfjsLib){await skripta('pdf/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='pdf/pdf.worker.min.js'}
+ // isEvalSupported:false schließt die bekannte Lücke dieser pdf.js-Fassung (CVE-2024-4367)
+ const o=await pdfjsLib.getDocument({data:await d.arrayBuffer(),isEvalSupported:false}).promise;try{const l=[];for(let n=1;n<=Math.min(3,o.numPages);n++){const p=await o.getPage(n),v=p.getViewport({scale:1000/p.getViewport({scale:1}).width}),[c,x]=platno(v.width,Math.min(v.height,3000));await p.render({canvasContext:x,viewport:v}).promise;l.push(c)}
+ const[c,x]=platno(1000,l.reduce((h,e)=>h+e.height,0));let y=0;for(const e of l){x.drawImage(e,0,y);y+=e.height}return c}finally{o.destroy()}};
+const base64=d=>new Promise((da,ne)=>{const r=new FileReader;r.onload=()=>da(r.result.split(',')[1]);r.onerror=ne;r.readAsDataURL(d)});
+$('sl').onchange=()=>{const d=$('sl').files[0];if(!d)return;greska('');const posao=ucitava=(async()=>{try{const jePdf=await d.slice(0,5).text()==='%PDF-';if(jePdf&&d.size>1e7){skini();return greska('Овај PDF је превелик (највише 10 MB).')}
+ $('slt').textContent='Учитава се…';const b=jePdf?await base64(d):'';let c=null;try{c=await(jePdf?izPdf(d):izSlike(d))}catch(x){if(!jePdf)throw x}if(posao!==ucitava)return;
+ skini();pdf=b;if(c){const s=c.toDataURL('image/jpeg',.84);slika={bild:s.split(',')[1],breite:c.width,hoehe:c.height};$('sv').src=s;$('sv').className=jePdf?'pdf':'';$('sv').hidden=false}$('fl').classList.add('ima');$('slt').textContent=jePdf?(d.name||'PDF')+' ✓ Замени':'Замени слику'}
+ catch{if(posao===ucitava){skini();greska('Ова датотека не може да се отвори. Изаберите слику или PDF.')}}})()};
+$('f').onsubmit=async e=>{e.preventDefault();if($('go').disabled)return;$('go').disabled=true;await ucitava;$('go').disabled=false;
+ if(!slika&&!pdf&&!$('text').value.trim()){if($('sve').hidden)greska('Изаберите датотеку или напишите поруку.');return}greska('');
+ $('kt').textContent='Проба је успела';$('kp').textContent='Ништа није послато. Права порука би прво била прегледана, па објављена у апликацији.';
+ $('f').hidden=true;$('kraj').hidden=false;scrollTo(0,0);$('kt').focus({preventScroll:true})};
 // Erfundenes Beispielplakat, Datum immer ein Sonntag in zwei bis drei Wochen
 const dan=new Date();dan.setHours(0,0,0,0);dan.setDate(dan.getDate()+14+(7-dan.getDay())%7);
 const plakat=async()=>{const B=980,H=1225,c=document.createElement('canvas');c.width=B;c.height=H;const x=c.getContext('2d'),m=new Image;m.src='galerija/kandilo.jpg';
@@ -63,25 +83,18 @@ const plakat=async()=>{const B=980,H=1225,c=document.createElement('canvas');c.w
  t('Недеља, '+dan.toLocaleDateString('sr-Cyrl',{day:'numeric',month:'long'})+' у 17 часова',1025,'700 54px "Alegreya Sans"','#f3d288');
  t('Сала испод храма · Улаз слободан',1100,'500 44px "Alegreya Sans"','#fff');
  x.fillStyle='#ffe100';x.fillRect(B/2-150,24,300,74);t('ПРИМЕР',80,'700 52px "Alegreya Sans"','#111');
- return{src:c.toDataURL('image/jpeg',.88),breite:B,hoehe:H,primer:true}};
+ return{src:c.toDataURL('image/jpeg',.88),breite:B,hoehe:H,dan:+dan}};
 plakat().then(p=>{primer=p;$('prm').querySelector('img').src=p.src}).catch(()=>$('prm').hidden=true);
 
 // Tippen aufs Feld zeigt erst die Auswahl mit dem Beispielplakat, nicht gleich die Dateien des Laptops
 const izbor=o=>{$('izb').hidden=!o;(o?$('prm').hidden?$('dru'):$('prm'):$('sl')).focus({preventScroll:true})};
 $('sl').addEventListener('click',e=>{if(birac){birac=false;return}e.preventDefault();izbor(true)});
-$('prm').onclick=()=>{if(!primer)return;ucitava=null;pokazi(primer);izbor(false)};
+$('prm').onclick=()=>{if(!primer)return;ucitava=null;greska('');skini();slika=primer;$('sv').src=primer.src;$('sv').className='';$('sv').hidden=false;$('fl').classList.add('ima');$('slt').textContent='Замени слику';izbor(false)};
 $('dru').onclick=()=>{izbor(false);birac=true;$('sl').click()};
 $('ods').onclick=()=>izbor(false);
 $('izb').onclick=e=>{if(e.target===$('izb'))izbor(false)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('izb').hidden)izbor(false)});
-$('sl').onchange=()=>{const d=$('sl').files[0];if(!d)return;greska('');const posao=ucitava=(async()=>{const u=URL.createObjectURL(d);try{const m=new Image;m.src=u;await m.decode();const k=Math.min(1,1400/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.naturalWidth*k));c.height=Math.max(1,Math.round(m.naturalHeight*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);const s=c.toDataURL('image/jpeg',.84);if(posao!==ucitava)return;
- pokazi({src:s,breite:c.width,hoehe:c.height})}catch{if(posao===ucitava){skini();greska('Ова слика не може да се отвори. Изаберите другу или направите снимак екрана.')}}finally{URL.revokeObjectURL(u)}})()};
-
-$('f').onsubmit=async e=>{e.preventDefault();if($('go').disabled)return;$('go').disabled=true;await ucitava;$('go').disabled=false;
- if(!slika&&!$('text').value.trim()){if($('sve').hidden)greska('Додајте плакат или напишите поруку.');return}greska('');
- $('kt').textContent='Проба је успела';$('kp').textContent='Ништа није послато. Права порука би прво била прегледана, па објављена у апликацији.';
- $('f').hidden=true;$('kraj').hidden=false;scrollTo(0,0);$('kt').focus({preventScroll:true})};
-$('uapp').onclick=()=>parent.postMessage({probe:{...slika,text:$('text').value.trim(),dan:slika&&slika.primer?+dan:0}},'*');
+$('uapp').onclick=()=>parent.postMessage({probe:{dan:0,pdf:!!pdf,...slika,src:slika?$('sv').src:'',text:$('text').value.trim()}},'*');
 $('jos').onclick=()=>{$('text').value='';skini();ucitava=null;greska('');$('kraj').hidden=true;$('f').hidden=false;scrollTo(0,0)};
 </script>
 </body>
