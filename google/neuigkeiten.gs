@@ -1,15 +1,15 @@
 /**
- * Neuigkeiten der Gemeinde: nimmt Plakate, PDF-Dateien und kurze Nachrichten aus formular.html an, legt sie in diese Tabelle
+ * Neuigkeiten der Gemeinde: nimmt Plakate, PDF-Dateien und kurze Nachrichten aus formular.html an, legt sie in eine Google-Tabelle
  * und schickt eine E-Mail. Auf freigabe.html werden Datum und Titel bestätigt (das Datum liest Google vom Plakat ab),
  * erst danach bekommt die App den Eintrag.
  *
  * Einrichten (einmal, am Computer, im Google-Konto der Kirchen-App):
- *  1. Neue Google-Tabelle anlegen, dann Erweiterungen > Apps Script, diesen Text einfügen und speichern.
+ *  1. script.new öffnen, alles dort löschen, diesen Text einfügen und speichern.
  *  2. Links bei "Dienste" auf + und "Drive API" hinzufügen (liest das Plakat ab; ohne geht alles andere trotzdem).
- *  3. Oben die Funktion "einrichten" wählen, "Ausführen", Zugriff erlauben.
+ *  3. Oben die Funktion "einrichten" wählen, "Ausführen", Zugriff erlauben. Das legt die Tabelle und den Ordner an.
  *  4. Bereitstellen > Neue Bereitstellung > Web-App. Ausführen als: Ich. Zugriff: Jeder.
  *  5. Die Adresse (endet auf /exec) in adresse.js eintragen.
- *  6. Den Link für die Gemeinde und die Einstellungen zeigt das Blatt "Einstellungen".
+ *  6. Den Link für die Gemeinde und die Einstellungen zeigt das Blatt "Einstellungen" der neuen Tabelle.
  *
  * Funktionen mit _ am Ende sind von außen nicht aufrufbar.
  * Dieses Repository ist öffentlich: Codes, Namen und E-Mail-Adressen stehen nur in der Tabelle.
@@ -23,8 +23,9 @@ const PDF_MAX = 14000000; // etwa 10 MB
 const AM_TAG = 40; // höchstens so viele Einträge am Tag, Google erlaubt 100 E-Mails am Tag
 
 function einrichten() {
-  const ss = SpreadsheetApp.getActive();
   const p = PropertiesService.getScriptProperties();
+  const alt = p.getProperty('tabelle');
+  const ss = alt ? SpreadsheetApp.openById(alt) : SpreadsheetApp.create('Kirchen-App Neuigkeiten');
   p.setProperty('tabelle', ss.getId());
   if (!ss.getSheetByName('Einträge')) {
     const s = ss.insertSheet('Einträge');
@@ -42,6 +43,7 @@ function einrichten() {
     s.autoResizeColumns(1, 2);
   }
   if (!p.getProperty('ordner')) p.setProperty('ordner', DriveApp.createFolder('Kirchen-App Plakate').getId());
+  console.log('Fertig. Tabelle mit den Einstellungen: ' + ss.getUrl());
 }
 
 /* ---------- Eingang ---------- */
