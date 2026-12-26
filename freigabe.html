@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#7a1230">
+<title>Freigabe für die Kirchen-App</title>
+<link rel="icon" href="symbol-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monomakh&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{background:#e6d9c6}
+body{margin:0 auto;max-width:520px;min-height:100vh;background:#f9f4ec;color:#1c0e09;font:500 19px/1.45 "Alegreya Sans",system-ui,sans-serif}
+header{background:#7a1230;color:#fff;border-bottom:3px solid #dcb052;padding:16px 18px;font-size:22px;font-weight:700}
+main{padding:20px 18px 44px;display:grid;gap:16px}p,h1{margin:0}h1{font:400 27px/1.15 Monomakh,Georgia,serif;overflow-wrap:anywhere}
+.k{background:#fffdf9;border:1.5px solid #cfa85a;border-radius:18px;padding:16px;display:grid;gap:12px}.k p{white-space:pre-line;overflow-wrap:anywhere}.k img{display:block;width:100%;height:auto;border-radius:12px}
+.m{color:#46342a;font-size:17.5px}.b{font:inherit;font-weight:700;cursor:pointer;min-height:56px;padding:8px 18px;border:0;border-radius:28px;background:#7a1230;color:#fff}.b.s{background:#f1e7d9;color:#7a1230}.b:disabled{opacity:.6}
+#st{font-weight:700}:focus-visible{outline:3px solid #dcb052;outline-offset:2px}
+</style>
+</head>
+<body>
+<header>Freigabe für die Kirchen-App</header>
+<main><p id="st" role="status">Wird geladen …</p><div class="k" id="k" hidden><h1 id="ti" lang="sr"></h1><p id="tx" lang="sr"></p><img id="bi" alt="Plakat oder Bild" hidden><div><p class="m"><b>Automatisch übersetzt</b></p><p class="m" id="de"></p></div><p class="m" id="von"></p></div>
+<button class="b" id="ja" hidden>Freigeben</button><button class="b s" id="nein" hidden></button></main>
+<script src="adresse.js"></script>
+<script>
+const $=i=>document.getElementById(i),API=typeof ADRESSE==='string'?ADRESSE:'',token=(/[#&]t=([\w-]+)/.exec(location.hash)||[])[1];
+const frag=async q=>{try{return await(await fetch(API,{method:'POST',body:JSON.stringify({token,...q}),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit'})).json()}catch{return{}}};
+let e;
+const zeig=()=>{const ev=e.art==='dogadjaj',s=e.status;
+ $('st').textContent=!ev?'Eine Nachricht der Gemeinde. Sie erscheint nicht von selbst in der App.':e.vorbei?'Dieser Termin ist vorbei und steht nicht mehr in der App.':s==='ja'?'✓ Steht in der App.':s==='nein'?'Steht nicht in der App.':'Soll diese Veranstaltung in die App?';
+ $('ja').hidden=!ev||e.vorbei||s==='ja';$('nein').hidden=!ev||e.vorbei||s==='nein';$('nein').textContent=s==='ja'?'Wieder aus der App nehmen':'Nicht zeigen'};
+const setz=async status=>{$('ja').disabled=$('nein').disabled=true;const r=await frag({was:'entscheiden',status});$('ja').disabled=$('nein').disabled=false;if(r.ok){e.status=r.status;zeig()}else $('st').textContent='Das hat nicht geklappt. Bitte prüf dein Internet und tipp noch einmal.'};
+$('ja').onclick=()=>setz('ja');$('nein').onclick=()=>setz('nein');
+(async()=>{const r=API&&token?await frag({was:'zeigen'}):{fehler:'token'};if(!r.ok){$('st').textContent=r.fehler==='token'?'Dieser Link ist ungültig. Bitte öffne ihn direkt aus der E-Mail.':'Das hat nicht geklappt. Bitte prüf dein Internet und lade die Seite neu.';return}
+ e=r.eintrag;const tag=e.datum?new Date(e.datum+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'',t=i=>[e.wann[i],e.ort[i],e.text[i]].filter(Boolean).join('\n');
+ $('ti').textContent=e.titel[0];$('tx').textContent=[tag,t(0)].filter(Boolean).join('\n');$('de').textContent=[e.titel[1],t(1)].filter(Boolean).join('\n');$('von').textContent=`Von ${e.absender}, eingegangen am ${e.eingegangen.slice(0,10).split('-').reverse().join('.')} um ${e.eingegangen.slice(11)} Uhr`;
+ if(r.bild){$('bi').src='data:image/jpeg;base64,'+r.bild;$('bi').hidden=false}$('k').hidden=false;zeig()})();
+</script>
+</body>
+</html>
