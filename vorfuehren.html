@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Crkva Frankfurt App – Vorführung</title>
+<link rel="icon" href="symbol-192.png">
+<!-- Vorführansicht für Beamer und Laptop: zeigt die echte App (./) groß in einem Handyrahmen. Die App selbst bleibt unverändert. -->
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(circle at 50% 45%,#8d1a3b,#5c0d25 55%,#38071a);font:500 18px/1.3 system-ui,sans-serif;color:#fff}
+#handy{position:absolute;left:50%;top:50%;padding:12px;border-radius:46px;background:#15100e;box-shadow:0 0 0 2px #dcb052,0 24px 70px #0009;transform-origin:0 0}
+#handy iframe{display:block;width:412px;height:100%;border:0;border-radius:34px;background:#f7f1e8}
+#ring{position:fixed;width:64px;height:64px;margin:-32px;border-radius:50%;border:5px solid #dcb052;background:#dcb05255;pointer-events:none;opacity:0}
+#leiste{position:fixed;right:24px;bottom:24px;display:flex;flex-direction:column;gap:10px;align-items:stretch;transition:opacity .3s}
+.ruhe #leiste:not(:focus-within){opacity:0}
+.ruhe{cursor:none}
+#leiste button{min-height:46px;padding:0 18px;border:1.5px solid #dcb052;border-radius:23px;background:#38071acc;color:#fff;font:inherit;cursor:pointer}
+#leiste button:hover{background:#7a1230}
+#leiste button:disabled{opacity:.4;cursor:default}
+#leiste button:focus-visible{outline:3px solid #fff}
+#stand{max-width:210px;margin:0;font-size:15px;text-align:center;color:#fbe6d8}
+</style>
+</head>
+<body>
+<div id="handy"><iframe id="app" src="./" title="Crkva Frankfurt App"></iframe></div>
+<div id="ring"></div>
+<div id="leiste">
+<p id="stand" role="status"></p>
+<button id="voll">Vollbild (F)</button>
+<button id="plus">Größer (+)</button>
+<button id="minus">Kleiner (−)</button>
+<button id="neu">Von vorne (N)</button>
+</div>
+<script>
+const $=i=>document.getElementById(i),app=$('app'),handy=$('handy'),B=412,RAND=12;
+// Je niedriger das gezeigte Handy, desto größer wird alles auf der Leinwand
+const HOEHEN=[860,760,620,520];
+let stufe=1,skala=1,ruheT;
+const passe=()=>{const h=HOEHEN[stufe],b=B+2*RAND,g=h+2*RAND;
+ skala=Math.min((innerHeight-24)/g,(innerWidth-24)/b);
+ handy.style.height=g+'px';handy.style.transform=`scale(${skala}) translate(-50%,-50%)`;
+ $('plus').disabled=stufe===HOEHEN.length-1;$('minus').disabled=!stufe};
+const groesse=d=>{stufe=Math.max(0,Math.min(HOEHEN.length-1,stufe+d));passe()};
+const vollbild=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+const neu=()=>{app.contentWindow.location.hash='start';app.contentWindow.scrollTo(0,0)};
+const zurApp=()=>app.contentWindow.focus();
+for(const[i,f]of[['voll',vollbild],['plus',()=>groesse(1)],['minus',()=>groesse(-1)],['neu',neu]])$(i).onclick=()=>{f();zurApp()};
+const taste=e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+ const f={f:vollbild,'+':()=>groesse(1),'-':()=>groesse(-1),n:neu}[e.key.toLowerCase()];if(f){e.preventDefault();f()}};
+// Im Vollbild verschwinden Knöpfe und Mauszeiger neben dem Handy nach kurzer Zeit
+const wach=()=>{document.body.classList.remove('ruhe');clearTimeout(ruheT);if(document.fullscreenElement)ruheT=setTimeout(()=>document.body.classList.add('ruhe'),2500)};
+addEventListener('mousemove',wach);
+document.addEventListener('fullscreenchange',()=>{$('voll').textContent=document.fullscreenElement?'Vollbild beenden (F)':'Vollbild (F)';wach()});
+addEventListener('keydown',taste);
+addEventListener('resize',passe);
+addEventListener('wheel',e=>app.contentWindow.scrollBy(0,e.deltaY),{passive:true});
+const tippe=e=>{const r=app.getBoundingClientRect();$('ring').style.left=r.left+e.clientX*skala+'px';$('ring').style.top=r.top+e.clientY*skala+'px';
+ $('ring').animate([{opacity:1,transform:'scale(.4)'},{opacity:0,transform:'scale(1.3)'}],{duration:600,easing:'ease-out'})};
+const einrichten=()=>{const w=app.contentWindow,d=app.contentDocument;
+ // Nur hier in der Vorführung: kein Rollbalken, damit die App so breit ist wie auf dem Handy
+ const s=d.createElement('style');s.textContent='html{scrollbar-width:none}';d.head.append(s);
+ w.addEventListener('keydown',taste);w.addEventListener('pointerdown',tippe,true);
+ if(document.activeElement===document.body||document.activeElement===app)zurApp();
+ speichere(d)};
+// Alles für die Vorführung ohne Internet im Browser ablegen (über sw.js der App)
+const speichere=async d=>{const st=$('stand');if(!navigator.onLine){st.textContent='Kein Internet: gespeicherter Stand';return}
+ if(!('serviceWorker'in navigator))return;
+ try{st.textContent='Wird für ohne Internet gespeichert …';
+  await navigator.serviceWorker.ready;
+  if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));
+  const l=new Set([location.pathname,'symbol-192.png']);
+  d.querySelectorAll('img[src]').forEach(i=>l.add(i.src));d.querySelectorAll('[data-src]').forEach(i=>l.add(new URL(i.dataset.src,d.baseURI).href));
+  const a=await Promise.all([...l].map(u=>fetch(u)));if(a.some(r=>!r.ok))throw Error();
+  await Promise.all(['700 20px Almendra','20px Monomakh','400 20px "Alegreya Sans"','500 20px "Alegreya Sans"','700 20px "Alegreya Sans"'].map(f=>d.fonts.load(f,'Aäčђљ')));
+  st.textContent='✓ Läuft jetzt auch ohne Internet (außer Facebook)'}
+ catch{st.textContent='Noch nicht für ohne Internet gespeichert. Seite bitte neu laden.'}};
+app.addEventListener('load',einrichten);
+if(app.contentDocument?.readyState==='complete'&&app.contentWindow.location.href!=='about:blank')einrichten();
+passe();
+</script>
+</body>
+</html>
