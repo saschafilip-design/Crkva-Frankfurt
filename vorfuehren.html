@@ -13,6 +13,9 @@ html,body{height:100%;margin:0;overflow:hidden}
 body{background:radial-gradient(circle at 50% 45%,#8d1a3b,#5c0d25 55%,#38071a);font:500 18px/1.3 system-ui,sans-serif;color:#fff}
 #handy{position:absolute;left:50%;top:50%;padding:12px;border-radius:46px;background:#15100e;box-shadow:0 0 0 2px #dcb052,0 24px 70px #0009;transform-origin:0 0}
 #handy{width:436px}#handy iframe{position:absolute;left:12px;top:12px;width:412px;height:calc(100% - 24px);border:0;border-radius:34px;background:#f7f1e8}#handy iframe.weg{visibility:hidden}
+#heim{position:absolute;left:12px;top:12px;width:412px;height:calc(100% - 24px);border-radius:34px;background:linear-gradient(160deg,#5d7f9c,#2f4a63 60%,#22364a);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:70px 26px 34px}#heim[hidden]{display:none}
+#heim time{font-size:74px;font-weight:300;line-height:1}#heim>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px;width:100%}#heim i{aspect-ratio:1;border-radius:50%;background:#ffffff2e}
+#heim button{border:0;background:none;padding:0;color:#fff;font:inherit;cursor:pointer;text-align:center;border-radius:18px}#heim button:focus-visible{outline:3px solid #dcb052;outline-offset:4px}#heim img{display:block;width:100%;border-radius:50%;margin-bottom:6px;animation:neu .5s ease-out}@keyframes neu{from{transform:scale(.3);opacity:0}}
 #wahl{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}#leiste [aria-pressed=true]{background:#dcb052;color:#1c0e09;font-weight:700}
 #ring{position:fixed;width:64px;height:64px;margin:-32px;border-radius:50%;border:5px solid #dcb052;background:#dcb05255;pointer-events:none;opacity:0}
 #leiste{position:fixed;right:24px;bottom:24px;display:flex;flex-direction:column;gap:10px;align-items:stretch;transition:opacity .3s}
@@ -26,7 +29,8 @@ body{background:radial-gradient(circle at 50% 45%,#8d1a3b,#5c0d25 55%,#38071a);f
 </style>
 </head>
 <body>
-<div id="handy"><iframe id="app" src="./" title="Crkva Frankfurt App"></iframe><iframe id="formular" class="weg" title="Formular (Probe)"></iframe></div>
+<div id="handy"><iframe id="app" src="./" title="Crkva Frankfurt App"></iframe><iframe id="formular" class="weg" title="Formular (Probe)"></iframe>
+<div id="heim" hidden><time></time><div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><button id="symbol" aria-label="Crkva"><img src="symbol-192.png" alt="">Crkva</button></div></div></div>
 <div id="ring"></div>
 <div id="leiste">
 <p id="stand" role="status"></p>
@@ -34,6 +38,7 @@ body{background:radial-gradient(circle at 50% 45%,#8d1a3b,#5c0d25 55%,#38071a);f
 <button id="voll">Vollbild (F)</button>
 <button id="plus">Größer (+)</button>
 <button id="minus">Kleiner (−)</button>
+<button id="inst">Installation (I)</button>
 <button id="neu">Von vorne (N)</button>
 </div>
 <script>
@@ -47,13 +52,19 @@ const passe=()=>{const h=HOEHEN[stufe],b=B+2*RAND,g=h+2*RAND;
  $('plus').disabled=stufe===HOEHEN.length-1;$('minus').disabled=!stufe};
 const groesse=d=>{stufe=Math.max(0,Math.min(HOEHEN.length-1,stufe+d));passe()};
 const vollbild=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
-const zeige=f=>{aktiv=f;for(const x of[app,form])x.classList.toggle('weg',x!==f);$('zApp').setAttribute('aria-pressed',f===app);$('zForm').setAttribute('aria-pressed',f===form);insHandy()};
+const zeige=f=>{aktiv=f;$('heim').hidden=true;for(const x of[app,form])x.classList.toggle('weg',x!==f);$('zApp').setAttribute('aria-pressed',f===app);$('zForm').setAttribute('aria-pressed',f===form);insHandy()};
 const insHandy=()=>aktiv.contentWindow.focus();
+// Installationsfenster der App so zeigen, wie es auf Android beim ersten Öffnen kommt. Der Browser meldet das im Rahmen nicht,
+// deshalb bekommt die App hier eine nachgemachte Meldung. Installiert wird nichts, danach kommt nur ein gemalter Startbildschirm.
+const installation=()=>{const w=app.contentWindow,d=app.contentDocument;zeige(app);w.location.hash='start';
+ const e=new w.Event('beforeinstallprompt',{cancelable:true});e.prompt=()=>{w.dispatchEvent(new w.Event('appinstalled'));$('heim').querySelector('time').textContent=new Date().toLocaleTimeString('de',{hour:'2-digit',minute:'2-digit'});$('heim').hidden=false;$('symbol').focus()};e.userChoice=Promise.resolve({outcome:'accepted'});
+ w.dispatchEvent(e);d.getElementById('insM').click()};
+$('symbol').onclick=()=>{app.contentWindow.location.hash='start';zeige(app)};
 // Von vorne: App auf den Start, Formular leer, Probe-Eintrag wieder weg
-const neu=()=>{const w=app.contentWindow;w.location.hash='start';w.scrollTo(0,0);if(probe){probe=null;w.location.reload()}ladeFormular();zeige(app)};
-for(const[i,f]of[['voll',vollbild],['plus',()=>groesse(1)],['minus',()=>groesse(-1)],['neu',neu],['zApp',()=>zeige(app)],['zForm',()=>zeige(form)]])$(i).onclick=()=>{f();insHandy()};
+const neu=()=>{const w=app.contentWindow;if(!w.document.getElementById('ins').hidden)w.document.getElementById('insN').click();w.location.hash='start';w.scrollTo(0,0);if(probe){probe=null;w.location.reload()}ladeFormular();zeige(app)};
+for(const[i,f]of[['voll',vollbild],['plus',()=>groesse(1)],['minus',()=>groesse(-1)],['neu',neu],['inst',installation],['zApp',()=>zeige(app)],['zForm',()=>zeige(form)]])$(i).onclick=()=>{f();if($('heim').hidden)insHandy()};
 const taste=e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
- const f={f:vollbild,'+':()=>groesse(1),'-':()=>groesse(-1),n:neu,1:()=>zeige(app),2:()=>zeige(form)}[e.key.toLowerCase()];if(f){e.preventDefault();f()}};
+ const f={f:vollbild,'+':()=>groesse(1),'-':()=>groesse(-1),n:neu,i:installation,1:()=>zeige(app),2:()=>zeige(form)}[e.key.toLowerCase()];if(f){e.preventDefault();f()}};
 // Im Vollbild verschwinden Knöpfe und Mauszeiger neben dem Handy nach kurzer Zeit
 const wach=()=>{document.body.classList.remove('ruhe');clearTimeout(ruheT);if(document.fullscreenElement)ruheT=setTimeout(()=>document.body.classList.add('ruhe'),2500)};
 addEventListener('mousemove',wach);
@@ -109,6 +120,8 @@ const speichere=async d=>{const st=$('stand');if(!navigator.onLine){st.textConte
 const appDa=()=>{einrichten(app);speichere(app.contentDocument)};
 app.addEventListener('load',appDa);
 if(app.contentDocument?.readyState==='complete'&&app.contentWindow.location.href!=='about:blank')appDa();
+// Beim Öffnen der Vorführung kommt es von selbst, wie auf dem Handy
+app.addEventListener('load',()=>setTimeout(()=>{if(aktiv===app&&!app.contentDocument.getElementById('v-start').hidden)installation()},1500),{once:true});
 ladeFormular();
 passe();
 </script>
