@@ -20,6 +20,8 @@ const SPALTEN = ['id', 'token', 'eingegangen', 'status', 'datum', 'titel', 'text
   'titel_de', 'text_de', 'titel_en', 'text_en', 'nachricht', 'nachricht_de', 'gelesen', 'pdf'];
 const BILD_MAX = 3000000; // Zeichen in Base64, etwa 2,2 MB
 const PDF_MAX = 14000000; // etwa 10 MB
+const ANFRAGEN_AM_TAG = 15; // Taufe, Hochzeit usw.; ist die Grenze erreicht, nimmt die App wieder die Mail-App des Handys
+const ZAEHLUNGEN_AM_TAG = 500; // Installationen; mehr an einem Tag wäre Missbrauch
 const AM_TAG = 40; // höchstens so viele Einträge am Tag, Google erlaubt 100 E-Mails am Tag
 
 function einrichten() {
@@ -42,6 +44,11 @@ function einrichten() {
     ]);
     s.autoResizeColumns(1, 2);
   }
+  // Zeile 4 kam später dazu, deshalb auch bei einer vorhandenen Tabelle ergänzen
+  const e = ss.getSheetByName('Einstellungen');
+  if (!e.getRange(4, 1).getValue()) e.getRange(4, 1).setValue('Anfragen (Taufe, Hochzeit …) an, mehrere mit Komma');
+  if (!e.getRange(5, 1).getValue()) e.getRange(5, 1, 1, 2).setValues([['Statistik der Installationen', '="' + SEITE + 'statistik.html#k="&B2']]);
+  zaehlblatt_();
   if (!p.getProperty('ordner')) p.setProperty('ordner', DriveApp.createFolder('Kirchen-App Plakate').getId());
   console.log('Fertig. Tabelle mit den Einstellungen: ' + ss.getUrl());
 }
@@ -73,6 +80,9 @@ function doPost(e) {
   try {
     const q = JSON.parse(e.postData.contents);
     if (q.was === 'neu') return json_(neu_(q));
+    if (q.was === 'anfrage') return json_(anfrage_(q));
+    if (q.was === 'installation') return json_(installation_(q));
+    if (q.was === 'statistik') return json_(statistik_(q));
     if (q.was === 'zeigen') return json_(zeigen_(q));
     if (q.was === 'pdf') return json_(pdf_(q));
     if (q.was === 'lesen') return json_(lesen_(q));
@@ -234,6 +244,104 @@ function mail_(z, blob, pdf, ein) {
   if (pdf) mail.attachments = [pdf];
   if (blob) mail.inlineImages = { plakat: blob };
   MailApp.sendEmail(mail);
+}
+
+/* ---------- Anfragen: Taufe, Hochzeit usw. ---------- */
+
+// Schickt die Anfrage aus der App als gestaltete E-Mail an die Pfarrer. Name, Telefon und Nachricht werden nicht in die Tabelle geschrieben.
+// Empfänger stehen nur in der Tabelle (B4); von außen lässt sich weder Empfänger noch Betreff frei wählen.
+function anfrage_(q) {
+  const GRUND = ['Крштење', 'Венчање', 'Освећење за славу', 'Парастос', 'Разговор'];
+  const TAG = ['недеља', 'понедељак', 'уторак', 'среда', 'четвртак', 'петак', 'субота'];
+  const MONAT = ['јануар', 'фебруар', 'март', 'април', 'мај', 'јун', 'јул', 'август', 'септембар', 'октобар', 'новембар', 'децембар'];
+  if (q.web) return { ok: false, fehler: 'web' }; // unsichtbares Feld, das nur Spam-Programme ausfüllen; bei Menschen greift dann der Weg über die Mail-App
+  const an = String(tabelle_().getSheetByName('Einstellungen').getRange(4, 2).getValue()).trim();
+  if (!an) return { ok: false, fehler: 'aus' };
+  const zeile = (s, n) => sauber_(s, n).replace(/\s+/g, ' ');
+  const grund = GRUND[Number(q.grund)], name = zeile(q.name, 80), tel = zeile(q.telefon, 40), text = sauber_(q.text, 1000);
+  if (!grund || !name || tel.replace(/\D/g, '').length < 6) return { ok: false, fehler: 'leer' };
+  let datum = '';
+  if (q.datum) {
+    if (!datumGueltig_(String(q.datum))) return { ok: false, fehler: 'datum' };
+    const d = new Date(q.datum + 'T12:00:00Z');
+    datum = TAG[d.getUTCDay()] + ', ' + d.getUTCDate() + '. ' + MONAT[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + '.';
+  }
+  const vorgang = /^[\w-]{8,40}$/.test(q.vorgang || '') ? 'anfrage-' + q.vorgang : '';
+  const cache = CacheService.getScriptCache(), p = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    // Zweimal getippt oder nach einem Funkloch noch einmal gesendet: nur eine E-Mail
+    if (vorgang && cache.get(vorgang)) return { ok: true };
+    const [tag, n] = (p.getProperty('anfragen') || '').split(' '), heute = heute_(), zahl = tag === heute ? Number(n) : 0;
+    if (zahl >= ANFRAGEN_AM_TAG || MailApp.getRemainingDailyQuota() < an.split(',').length) return { ok: false, fehler: 'voll' };
+    anfrageMail_(an, [['Разлог', grund], ['Име и презиме', name], ['Телефон', tel], ['Жељени датум', datum], ['Порука', text]].filter(x => x[1]), grund + ': ' + name, tel);
+    p.setProperty('anfragen', heute + ' ' + (zahl + 1));
+    if (vorgang) cache.put(vorgang, '1', 21600);
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
+}
+
+function anfrageMail_(an, felder, betreff, tel) {
+  const h = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/\n/g, '<br>');
+  const hinweis = 'Молимо позовите или пишите на наведени телефон. Одговор на овај мејл не стиже особи која је послала упит.';
+  MailApp.sendEmail({
+    to: an, replyTo: an.split(',')[0].trim(), name: 'Апликација Црква Франкфурт', subject: betreff,
+    body: ['Помаже Бог,', 'стигао је нови упит из апликације.', felder.map(f => f[0] + ': ' + f[1]).join('\n'), hinweis].join('\n\n'),
+    htmlBody: '<div style="font:17px/1.5 sans-serif;color:#2a1a14;max-width:520px"><p>Помаже Бог,<br>стигао је нови упит из апликације.</p>' +
+      '<table cellpadding="0" cellspacing="0" style="width:100%;background:#f8f2e6;border-top:5px solid #7a1230">' +
+      felder.map(f => '<tr><td style="padding:12px 18px;border-bottom:1px solid #e6d9c0"><span style="font-size:14px;color:#7a5c48">' + f[0] + '</span><br><b style="font-size:18px">' + h(f[1]) + '</b></td></tr>').join('') +
+      '</table><p style="margin:22px 0"><a href="tel:' + tel.replace(/[^\d+]/g, '') + '" style="display:inline-block;background:#7a1230;color:#fff;padding:12px 26px;border-radius:24px;text-decoration:none;font-weight:bold">Позови</a></p>' +
+      '<p style="font-size:14px;color:#7a5c48">' + hinweis + '</p></div>'
+  });
+}
+
+/* ---------- Installationen zählen ---------- */
+
+// Nur Summen je Tag. Keine Kennung, kein Name, keine Uhrzeit; die App sendet erst, wenn jemand zugestimmt hat.
+function zaehlblatt_() {
+  const ss = tabelle_();
+  let s = ss.getSheetByName('Installationen');
+  if (!s) {
+    s = ss.insertSheet('Installationen');
+    s.appendRow(['Tag', 'Android', 'iPhone', 'Andere']);
+    s.setFrozenRows(1);
+  }
+  return s;
+}
+
+function tage_(s) {
+  return s.getDataRange().getValues().slice(1).map(r => [r[0] instanceof Date ? Utilities.formatDate(r[0], ZONE, 'yyyy-MM-dd') : String(r[0]), Number(r[1]) || 0, Number(r[2]) || 0, Number(r[3]) || 0]);
+}
+
+function installation_(q) {
+  const i = ['android', 'iphone', 'andere'].indexOf(q.geraet);
+  if (i < 0) return { ok: false, fehler: 'geraet' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const s = zaehlblatt_(), tage = tage_(s), heute = heute_(), n = tage.findIndex(t => t[0] === heute);
+    if (n < 0) {
+      const neu = [0, 0, 0];
+      neu[i] = 1;
+      s.appendRow(["'" + heute].concat(neu));
+    } else {
+      if (tage[n][1] + tage[n][2] + tage[n][3] >= ZAEHLUNGEN_AM_TAG) return { ok: false, fehler: 'voll' };
+      s.getRange(n + 2, i + 2).setValue(tage[n][i + 1] + 1);
+    }
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Für statistik.html, nur mit dem Code aus dem Blatt "Einstellungen"
+function statistik_(q) {
+  const ein = einstellungen_();
+  if (!ein.code || q.code !== ein.code) return { ok: false, fehler: 'code' };
+  return { ok: true, heute: heute_(), tage: tage_(zaehlblatt_()) };
 }
 
 /* ---------- Helfer ---------- */

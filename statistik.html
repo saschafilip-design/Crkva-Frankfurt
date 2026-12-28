@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#7a1230">
+<title>Installationen der Kirchen-App</title>
+<link rel="icon" href="symbol-192.png">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:#e6d9c6}body{margin:0 auto;max-width:520px;min-height:100vh;background:#f9f4ec;color:#1c0e09;font:19px/1.45 system-ui,sans-serif}
+header{background:#7a1230;color:#fff;border-bottom:3px solid #dcb052;padding:18px}h1{font-size:26px;line-height:1.2;margin:0}h2{font-size:21px;margin:26px 0 6px}p{margin:0}
+main{padding:20px 18px 40px}.k{background:#fffdf9;border:1.5px solid #b89a6c;border-radius:18px;padding:16px}
+#g{font-size:72px;font-weight:700;line-height:1;color:#7a1230}.z{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.z b{display:block;font-size:32px;line-height:1.1}
+table{width:100%;border-collapse:collapse}td{padding:9px 0;border-bottom:1px solid #d9c7a6}td:last-child{text-align:right;font-weight:700}.m{color:#46342a;font-size:17px;margin-top:22px}
+</style>
+</head>
+<body>
+<header><h1>Installationen der Kirchen-App</h1></header>
+<main><p id="s" role="status">Wird geladen …</p>
+<div id="d" hidden><div class="k"><div id="g"></div><p>gezählte Installationen</p></div>
+<div class="z"><div class="k"><b id="a"></b>Android</div><div class="k"><b id="i"></b>iPhone</div><div class="k"><b id="h"></b>heute</div><div class="k"><b id="w"></b>letzte 7 Tage</div></div>
+<p id="x" style="margin-top:12px" hidden></p>
+<h2>Nach Monat</h2><table><tbody id="mo"></tbody></table>
+<p class="m">Gezählt wird, wer die App vom Startbildschirm geöffnet und auf „Ja“ getippt hat. Wer „Nein“ tippt, fehlt hier. Gelöschte Apps werden nicht abgezogen, und wer die App neu installiert, kann doppelt gezählt werden.</p></div></main>
+<script src="adresse.js"></script>
+<script>
+const $=i=>document.getElementById(i),code=(/[#&]k=([\w-]+)/.exec(location.hash)||[])[1]||'';
+(async()=>{let o={};try{o=await(await fetch(ADRESSE,{method:'POST',body:JSON.stringify({was:'statistik',code}),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit'})).json()}catch{}
+if(!o.ok){$('s').textContent=o.fehler==='code'?'Dieser Link gilt nicht. Der richtige steht in der Google-Tabelle im Blatt „Einstellungen“.':'Die Zahlen konnten nicht geladen werden. Prüfe das Internet und lade die Seite neu.';return}
+const sum=(l,f)=>l.reduce((n,t)=>n+f(t),0),alle=t=>t[1]+t[2]+t[3],T=o.tage,ab=new Date(Date.parse(o.heute)-6*864e5).toISOString().slice(0,10),andere=sum(T,t=>t[3]);
+$('g').textContent=sum(T,alle);$('a').textContent=sum(T,t=>t[1]);$('i').textContent=sum(T,t=>t[2]);$('h').textContent=sum(T.filter(t=>t[0]===o.heute),alle);$('w').textContent=sum(T.filter(t=>t[0]>=ab&&t[0]<=o.heute),alle);
+$('x').hidden=!andere;$('x').textContent='Dazu andere Geräte, zum Beispiel Computer: '+andere;
+const M={};for(const t of T)M[t[0].slice(0,7)]=(M[t[0].slice(0,7)]||0)+alle(t);
+for(const m of Object.keys(M).sort().reverse()){const r=$('mo').insertRow();r.insertCell().textContent=new Date(m+'-15T12:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'});r.insertCell().textContent=M[m]}
+$('s').hidden=true;$('d').hidden=false})();
+</script>
+</body>
+</html>

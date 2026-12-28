@@ -8,7 +8,7 @@ const seite=async(req,e)=>{const netz=fetch(req).then(r=>lege('./',r));e.waitUnt
  return Promise.race([netz.catch(()=>alt),new Promise(z=>setTimeout(()=>z(alt),5000))]).then(r=>r.ok?r:alt)};
 const datei=async(req,e)=>{const alt=await caches.match(req.url,W);if(alt&&req.url.includes('gstatic'))return alt;const netz=fetch(req).then(r=>lege(req.url,r));if(alt){e.waitUntil(netz.catch(()=>{}));return alt}return netz};
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET')return;
- if(u.origin===location.origin){if(!u.href.startsWith(self.registration.scope)||u.pathname.endsWith('version.txt')||u.pathname.endsWith('sw.js')||/\/(formular|freigabe)\.html$/.test(u.pathname))return;
+ if(u.origin===location.origin){if(!u.href.startsWith(self.registration.scope)||u.pathname.endsWith('version.txt')||u.pathname.endsWith('sw.js')||/\/(formular|freigabe|statistik)\.html$/.test(u.pathname))return;
   e.respondWith(q.mode==='navigate'&&!u.pathname.endsWith('/vorfuehren.html')||/\/(index\.html)?$/.test(u.pathname)?seite(q,e):datei(q,e))}
  else if(FONT.test(q.url))e.respondWith(datei(q,e))});
 // Beim ersten Besuch schon geladene Schriften nachträglich speichern
