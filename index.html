@@ -639,7 +639,7 @@ const DI={L:'Света литургија|Göttliche Liturgie',V:'Вечерњ�
 // Orte: Kurzname, Kirche, Adresse
 const ORT={G:['Галус|Gallus','Храм Васкрсења Христовог|Christi-Auferstehungs-Kirche|Church of the Resurrection of Christ','Sondershausenstraße 51, 60326 Frankfurt'],B:['Бетовенплац|Beethovenplatz','Капела Светог апостола Луке|Kapelle des hl. Apostels Lukas|Chapel of St Luke the Apostle','Beethovenplatz 1, 60325 Frankfurt'],W:['Висбаден|Wiesbaden','Храм Покрова Пресвете Богородице, грчка капела|Kirche Schutz der Gottesmutter, griechische Kapelle|Church of the Protection of the Mother of God, Greek chapel','Rheingaustraße 170b, 65203 Wiesbaden'],O:['Офенбах|Offenbach','Свети Николај Српски, Румпенхајм|Hl. Nikolaj von Serbien, Rumpenheim|St Nikolaj of Serbia, Rumpenheim','Edelsheimer Straße 3, 63075 Offenbach'],N:['Нојвид|Neuwied','Римокатоличка црква|Römisch-katholische Kirche|Roman Catholic church','Heddesdorfer Straße 10, 56564 Neuwied'],I:['Ст. Ингберт|St. Ingbert','Римокатоличка црква|Römisch-katholische Kirche|Roman Catholic church','Karl-August-Woll-Straße 33, 66386 St. Ingbert']};
 // Fotos der Orte, nur mit Erlaubnis (Beethovenplatz: Daderot, Wikimedia Commons, CC0)
-const ORTB={G:'<img src="galerija/hram-spolja.jpg" alt="Sondershausenstraße 51" width="548" height="392">',B:'<img src="orte/beethovenplatz.jpg" alt="Christuskirche, Beethovenplatz" width="1000" height="1000"><small>Foto: Daderot, Wikimedia Commons (CC0)</small>'};
+const ORTB={G:'<img src="galerija/ikonostas.jpg" alt="" style="aspect-ratio:1;object-fit:cover;object-position:50% 34%">',B:'<img src="orte/beethovenplatz.jpg" alt="Christuskirche, Beethovenplatz" width="1000" height="1000"><small>Foto: Daderot, Wikimedia Commons (CC0)</small>'};
 const DIENST={};for(const o in PLAN)DIENST[o]=PLAN[o].split(' ').map(x=>{const m=+x.slice(0,2),t=+x.slice(2,4);return{o,d:D(2027,m,t),at:new Date(2027,m-1,t,+x.slice(5,7)),t:DI[x[4]],f:FE[x.slice(0,4)+x.slice(7)],k:'g'}});
 // Vor und nach dem Plan: die regelmäßigen Zeiten im Gallus
 const REG=[[0,10,0,'Света литургија|Göttliche Liturgie','g'],[6,18,0,'Вечерње богослужење|Abendgottesdienst','g']];
@@ -1035,7 +1035,7 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
  for(const e of FRM)if(e[7]&&!BLD[e[5]])try{let r=c&&await c.match(u(e[5]));if(!r){const j=await(await fetch(ADR+'?bild='+encodeURIComponent(e[5]),{credentials:'omit'})).json();if(!j.ok)continue;r=new Response(Uint8Array.from(atob(j.bild),x=>x.charCodeAt(0)),{headers:{'Content-Type':'image/jpeg'}});if(c)await c.put(u(e[5]),r.clone())}BLD[e[5]]=URL.createObjectURL(await r.blob());draw()}catch{}
  if(neu&&c)for(const k of await c.keys())if(!FRM.some(e=>u(e[5])===k.url))c.delete(k)};
 if(ADR){lad();document.addEventListener('visibilitychange',()=>document.hidden||lad())}}
-const VER='2026-12-28-40';
+const VER='2026-12-28-41';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 let tag=+today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;upd();if(tag!==+today()){tag=+today();draw()}});upd();
 draw();
