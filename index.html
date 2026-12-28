@@ -107,13 +107,16 @@ select,input,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);
 <style>form{display:grid;gap:14px;margin-top:14px}form label{font-weight:700;display:grid;gap:5px}form input,form select,form textarea{font-weight:400}#out{white-space:pre-wrap;background:var(--soft);border-radius:14px;padding:16px;margin-top:16px}</style>
 <section><h2 data-t="Свете тајне и обреди|Taufe, Hochzeit und mehr"></h2><p style="margin-top:8px" data-t="Крштења, венчања и освећења договарају се лично са свештеником.|Taufen, Trauungen und Ölweihen werden persönlich mit einem Priester vereinbart."></p></section>
 
-<section><h2 data-t="Упит|Anfrage"></h2><p style="margin-top:8px" data-t="Апликација саставља поруку, а ви је шаљете парохији мејлом. Термин важи тек када га свештеник потврди.|Die App schreibt die Nachricht, du schickst sie per E-Mail an die Gemeinde. Der Termin gilt erst, wenn ein Priester ihn bestätigt."></p>
+<section><h2 data-t="Упит|Anfrage"></h2><p style="margin-top:8px" data-t="Упит стиже свештеницима мејлом, а они вас зову. Термин важи тек када га свештеник потврди.|Deine Anfrage geht per E-Mail an die Priester, sie rufen dich an. Der Termin gilt erst, wenn ein Priester ihn bestätigt.|Your request goes to the priests by email and they will call you. The date is only valid once a priest confirms it."></p>
 <form id="fm"><label><span data-t="Разлог|Anliegen"></span><select id="fK"><option value="0" data-t="Крштење|Taufe"></option><option value="1" data-t="Венчање|Hochzeit"></option><option value="2" data-t="Освећење за славу|Slava-Segnung"></option><option value="3" data-t="Парастос|Totengedenken (Parastos)"></option><option value="4" data-t="Разговор|Gespräch"></option></select></label>
 <label><span data-t="Име и презиме|Vor- und Nachname"></span><input id="fN" autocomplete="name" required></label>
 <label><span data-t="Телефон за договор|Telefon für Rückfragen"></span><input id="fT" type="tel" autocomplete="tel" required></label>
 <label><span data-t="Жељени датум|Wunschtermin"></span><input id="fD" type="date"></label>
 <label><span data-t="Порука|Nachricht"></span><textarea id="fM" rows="3"></textarea></label>
-<button class="b" data-t="Састави поруку|Nachricht erstellen"></button></form>
+<input id="fW" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<p class="m" data-t="Име, телефон и порука шаљу се мејлом свештеницима. Слање иде преко сервиса Google.|Name, Telefon und Nachricht gehen per E-Mail an die Priester. Der Versand läuft über Google.|Your name, phone number and message are emailed to the priests. The email is sent through Google."></p>
+<button class="b" id="fB" data-t="Пошаљи упит|Anfrage senden|Send request"></button></form>
+<p id="fS" role="status" hidden style="margin-top:16px;background:var(--soft);border-radius:14px;padding:16px;font-weight:700"></p>
 <div id="res" hidden><p class="m" id="srp" style="margin-top:16px" data-t="Порука је на српском, да би је свештеници одмах разумели.|Die Nachricht ist auf Serbisch, damit die Priester sie sofort lesen können.|The message is in Serbian so the priests can read it right away." hidden></p><div id="out"></div><div class="bs"><a class="b" id="ml" data-t="Отвори мејл|E-Mail öffnen"></a><button class="b s" id="cp" data-t="Копирај|Kopieren"></button></div><p class="m" style="margin-top:10px">crkvafrankfurt@gmail.com<br>simonturkic@hotmail.de</p></div></section>
 </main>
 
@@ -689,14 +692,24 @@ setInterval(()=>{if(neu&&history.length>hl){history.pushState(null,'','#fejsbuk'
 $('back').onclick=()=>{if(!$('ins').hidden){insZu();return}const v=A('.v').find(e=>!e.hidden).id.slice(2),z=v!=='mehr'&&ipVon!=='start'&&document.querySelector(`#v-mehr [data-go="${v}"]`)?'mehr':'start';location.hash=z;go(z)};
 A('[data-go]').forEach(b=>b.onclick=()=>{const z=b.dataset.go;if(history.state&&history.state.ins)history.replaceState(null,'','#'+z);else if(z!=='fejsbuk')location.hash=z;else if(location.hash!=='#fejsbuk')history.pushState(null,'','#fejsbuk');go(z)});addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const lm=o=>{$('lang').hidden=!o;$('lb').setAttribute('aria-expanded',o)};$('lb').onclick=e=>{e.stopPropagation();lm($('lang').hidden)};document.addEventListener('click',()=>lm(false));document.addEventListener('keydown',e=>e.key==='Escape'&&lm(false));
-A('#lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;put('sprache2',L);$('res').hidden=true;draw();anBild();ipBild();if(!$('ins').hidden)ins(true)});
+A('#lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;put('sprache2',L);$('res').hidden=true;$('fS').hidden=true;draw();anBild();ipBild();if(!$('ins').hidden)ins(true)});
 $('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=D(cur.getFullYear(),cur.getMonth()+1,+b.dataset.d);cal()}};
 $('prev').onclick=()=>{cur=D(cur.getFullYear(),cur.getMonth(),1);sel=cur;cal()};$('next').onclick=()=>{cur=D(cur.getFullYear(),cur.getMonth()+2,1);sel=cur;cal()};
 $('slava').onchange=()=>{slava();gross()};
-// Die Mail an die Pfarrer ist immer serbisch-kyrillisch. Manche Mail-Apps verschlucken Zeilenumbrüche: Punkte und Leerzeichen am Zeilenende halten den Text auch dann lesbar.
-$('fm').onsubmit=e=>{e.preventDefault();const sr=s=>s.split('|')[0],k=sr($('fK').selectedOptions[0].dataset.t),n=$('fN').value.trim(),t=$('fM').value.trim(),d=$('fD').value&&new Date($('fD').value+'T12:00');
+// Ersatzweg, wenn das Google-Skript nicht antwortet: Nachricht über die Mail-App des Handys. Die Mail an die Pfarrer ist immer serbisch-kyrillisch. Manche Mail-Apps verschlucken Zeilenumbrüche: Punkte und Leerzeichen am Zeilenende halten den Text auch dann lesbar.
+const perMail=()=>{const sr=s=>s.split('|')[0],k=sr($('fK').selectedOptions[0].dataset.t),n=$('fN').value.trim(),t=$('fM').value.trim(),d=$('fD').value&&new Date($('fD').value+'T12:00');
  const m=['Помаже Бог,','','шаљем упит из апликације:','','• Разлог: '+k,'• Име и презиме: '+n,'• Телефон: '+$('fT').value.trim(),d&&`• Жељени датум: ${sr(DAY[d.getDay()])}, ${d.getDate()}. ${sr(MON[d.getMonth()])} ${d.getFullYear()}.`,t&&'• Порука: '+t,'','Срдачан поздрав,',n].filter(x=>x||x==='').filter((x,i,l)=>x||l[i-1]).join('\n');
  $('out').textContent=m;$('srp').hidden=L!=='de'&&L!=='en';$('ml').href='mailto:crkvafrankfurt@gmail.com,simonturkic@hotmail.de?subject='+encodeURIComponent(k+': '+n)+'&body='+encodeURIComponent(m.replace(/ *\r?\n/g,' \r\n'));$('res').hidden=false;$('res').scrollIntoView({block:'nearest'})};
+// Anfrage über das Google-Skript als gestaltete Mail an die Pfarrer; die Nummer verhindert doppelte Mails beim erneuten Tippen
+{let nr='',alt='';const sag=t=>{$('fS').dataset.t=t;$('fS').textContent=T(t);$('fS').hidden=false;$('fS').scrollIntoView({block:'nearest'})};
+$('fm').onsubmit=async e=>{e.preventDefault();if($('fB').disabled)return;$('res').hidden=true;
+ const q={was:'anfrage',grund:+$('fK').value,name:$('fN').value.trim(),telefon:$('fT').value.trim(),datum:$('fD').value,text:$('fM').value.trim(),web:$('fW').value},j=JSON.stringify(q);if(j!==alt){alt=j;nr=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)}
+ $('fB').disabled=true;sag('Шаље се…|Wird gesendet …|Sending …');let o={};const c=new AbortController,z=setTimeout(()=>c.abort(),25000);
+ if(ADR)try{o=await(await fetch(ADR,{method:'POST',body:JSON.stringify({...q,vorgang:nr}),headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',signal:c.signal})).json()}catch{}
+ clearTimeout(z);$('fB').disabled=false;
+ if(o.ok){$('fm').reset();alt='';sag('Упит је послат. Свештеник ће вас позвати.|Deine Anfrage ist verschickt. Ein Priester ruft dich an.|Your request has been sent. A priest will call you.')}
+ else if(o.fehler==='leer')sag('Проверите име и број телефона.|Bitte prüfe Name und Telefonnummer.|Please check your name and phone number.');
+ else{sag('Слање није успело. Пошаљите упит мејлом:|Das Senden hat nicht geklappt. Schick die Anfrage bitte per E-Mail:|Sending did not work. Please send your request by email:');perMail()}}}
 $('cp').onclick=()=>navigator.clipboard.writeText($('out').textContent).then(()=>$('cp').textContent=T('Копирано|Kopiert')).catch(()=>{});
 // Facebook-Fenster, erst nach Zustimmung
 const FB='https://www.facebook.com/SPC.Frankfurt';
