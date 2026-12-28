@@ -114,7 +114,7 @@ select,input,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);
 <label><span data-t="Жељени датум|Wunschtermin"></span><input id="fD" type="date"></label>
 <label><span data-t="Порука|Nachricht"></span><textarea id="fM" rows="3"></textarea></label>
 <button class="b" data-t="Састави поруку|Nachricht erstellen"></button></form>
-<div id="res" hidden><div id="out"></div><div class="bs"><a class="b" id="ml" data-t="Отвори мејл|E-Mail öffnen"></a><button class="b s" id="cp" data-t="Копирај|Kopieren"></button></div><p class="m" style="margin-top:10px">crkvafrankfurt@gmail.com<br>simonturkic@hotmail.de</p></div></section>
+<div id="res" hidden><p class="m" id="srp" style="margin-top:16px" data-t="Порука је на српском, да би је свештеници одмах разумели.|Die Nachricht ist auf Serbisch, damit die Priester sie sofort lesen können.|The message is in Serbian so the priests can read it right away." hidden></p><div id="out"></div><div class="bs"><a class="b" id="ml" data-t="Отвори мејл|E-Mail öffnen"></a><button class="b s" id="cp" data-t="Копирај|Kopieren"></button></div><p class="m" style="margin-top:10px">crkvafrankfurt@gmail.com<br>simonturkic@hotmail.de</p></div></section>
 </main>
 
 <main id="v-kontakt" class="v" hidden><section><h2 data-t="Свештенство|Priester"></h2><div id="pr"></div></section></main>
@@ -693,9 +693,10 @@ A('#lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;put('sprache2',L);$('r
 $('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=D(cur.getFullYear(),cur.getMonth()+1,+b.dataset.d);cal()}};
 $('prev').onclick=()=>{cur=D(cur.getFullYear(),cur.getMonth(),1);sel=cur;cal()};$('next').onclick=()=>{cur=D(cur.getFullYear(),cur.getMonth()+2,1);sel=cur;cal()};
 $('slava').onchange=()=>{slava();gross()};
-$('fm').onsubmit=e=>{e.preventDefault();const k=$('fK').selectedOptions[0].textContent,w=$('fD').value?dt(new Date($('fD').value+'T12:00'))+' '+$('fD').value.slice(0,4):'';
- const m=[T('Помаже Бог,|Guten Tag,'),'',T('обраћам се због следећег|ich melde mich wegen')+': '+k+'.',w&&T('Жељени датум|Wunschtermin')+': '+w,$('fM').value,T('Телефон|Telefon')+': '+$('fT').value,'',T('Срдачан поздрав|Viele Grüße'),$('fN').value].filter((x,i)=>x||i===1||i===6).join('\n');
- $('out').textContent=m;$('ml').href='mailto:crkvafrankfurt@gmail.com,simonturkic@hotmail.de?subject='+encodeURIComponent(k)+'&body='+encodeURIComponent(m);$('res').hidden=false;$('res').scrollIntoView({block:'nearest'})};
+// Die Mail an die Pfarrer ist immer serbisch-kyrillisch. Manche Mail-Apps verschlucken Zeilenumbrüche: Punkte und Leerzeichen am Zeilenende halten den Text auch dann lesbar.
+$('fm').onsubmit=e=>{e.preventDefault();const sr=s=>s.split('|')[0],k=sr($('fK').selectedOptions[0].dataset.t),n=$('fN').value.trim(),t=$('fM').value.trim(),d=$('fD').value&&new Date($('fD').value+'T12:00');
+ const m=['Помаже Бог,','','шаљем упит из апликације:','','• Разлог: '+k,'• Име и презиме: '+n,'• Телефон: '+$('fT').value.trim(),d&&`• Жељени датум: ${sr(DAY[d.getDay()])}, ${d.getDate()}. ${sr(MON[d.getMonth()])} ${d.getFullYear()}.`,t&&'• Порука: '+t,'','Срдачан поздрав,',n].filter(x=>x||x==='').filter((x,i,l)=>x||l[i-1]).join('\n');
+ $('out').textContent=m;$('srp').hidden=L!=='de'&&L!=='en';$('ml').href='mailto:crkvafrankfurt@gmail.com,simonturkic@hotmail.de?subject='+encodeURIComponent(k+': '+n)+'&body='+encodeURIComponent(m.replace(/ *\r?\n/g,' \r\n'));$('res').hidden=false;$('res').scrollIntoView({block:'nearest'})};
 $('cp').onclick=()=>navigator.clipboard.writeText($('out').textContent).then(()=>$('cp').textContent=T('Копирано|Kopiert')).catch(()=>{});
 // Facebook-Fenster, erst nach Zustimmung
 const FB='https://www.facebook.com/SPC.Frankfurt';
@@ -811,7 +812,7 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
  for(const e of FRM)if(e[7]&&!BLD[e[5]])try{let r=c&&await c.match(u(e[5]));if(!r){const j=await(await fetch(ADR+'?bild='+encodeURIComponent(e[5]),{credentials:'omit'})).json();if(!j.ok)continue;r=new Response(Uint8Array.from(atob(j.bild),x=>x.charCodeAt(0)),{headers:{'Content-Type':'image/jpeg'}});if(c)await c.put(u(e[5]),r.clone())}BLD[e[5]]=URL.createObjectURL(await r.blob());draw()}catch{}
  if(neu&&c)for(const k of await c.keys())if(!FRM.some(e=>u(e[5])===k.url))c.delete(k)};
 if(ADR){lad();document.addEventListener('visibilitychange',()=>document.hidden||lad())}}
-const VER='2026-12-28-13';
+const VER='2026-12-28-14';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 let tag=+today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;upd();if(tag!==+today()){tag=+today();draw()}});upd();
 draw();
