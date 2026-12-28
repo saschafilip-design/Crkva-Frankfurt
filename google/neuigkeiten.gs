@@ -21,6 +21,7 @@ const SPALTEN = ['id', 'token', 'eingegangen', 'status', 'datum', 'titel', 'text
 const BILD_MAX = 3000000; // Zeichen in Base64, etwa 2,2 MB
 const PDF_MAX = 14000000; // etwa 10 MB
 const ANFRAGEN_AM_TAG = 15; // Taufe, Hochzeit usw.; ist die Grenze erreicht, nimmt die App wieder die Mail-App des Handys
+const ZAEHLUNGEN_AM_TAG = 500; // Installationen; mehr an einem Tag wäre Missbrauch
 const AM_TAG = 40; // höchstens so viele Einträge am Tag, Google erlaubt 100 E-Mails am Tag
 
 function einrichten() {
@@ -46,6 +47,8 @@ function einrichten() {
   // Zeile 4 kam später dazu, deshalb auch bei einer vorhandenen Tabelle ergänzen
   const e = ss.getSheetByName('Einstellungen');
   if (!e.getRange(4, 1).getValue()) e.getRange(4, 1).setValue('Anfragen (Taufe, Hochzeit …) an, mehrere mit Komma');
+  if (!e.getRange(5, 1).getValue()) e.getRange(5, 1, 1, 2).setValues([['Statistik der Installationen', '="' + SEITE + 'statistik.html#k="&B2']]);
+  zaehlblatt_();
   if (!p.getProperty('ordner')) p.setProperty('ordner', DriveApp.createFolder('Kirchen-App Plakate').getId());
   console.log('Fertig. Tabelle mit den Einstellungen: ' + ss.getUrl());
 }
@@ -78,6 +81,8 @@ function doPost(e) {
     const q = JSON.parse(e.postData.contents);
     if (q.was === 'neu') return json_(neu_(q));
     if (q.was === 'anfrage') return json_(anfrage_(q));
+    if (q.was === 'installation') return json_(installation_(q));
+    if (q.was === 'statistik') return json_(statistik_(q));
     if (q.was === 'zeigen') return json_(zeigen_(q));
     if (q.was === 'pdf') return json_(pdf_(q));
     if (q.was === 'lesen') return json_(lesen_(q));
@@ -291,6 +296,52 @@ function anfrageMail_(an, felder, betreff, tel) {
       '</table><p style="margin:22px 0"><a href="tel:' + tel.replace(/[^\d+]/g, '') + '" style="display:inline-block;background:#7a1230;color:#fff;padding:12px 26px;border-radius:24px;text-decoration:none;font-weight:bold">Позови</a></p>' +
       '<p style="font-size:14px;color:#7a5c48">' + hinweis + '</p></div>'
   });
+}
+
+/* ---------- Installationen zählen ---------- */
+
+// Nur Summen je Tag. Keine Kennung, kein Name, keine Uhrzeit; die App sendet erst, wenn jemand zugestimmt hat.
+function zaehlblatt_() {
+  const ss = tabelle_();
+  let s = ss.getSheetByName('Installationen');
+  if (!s) {
+    s = ss.insertSheet('Installationen');
+    s.appendRow(['Tag', 'Android', 'iPhone', 'Andere']);
+    s.setFrozenRows(1);
+  }
+  return s;
+}
+
+function tage_(s) {
+  return s.getDataRange().getValues().slice(1).map(r => [r[0] instanceof Date ? Utilities.formatDate(r[0], ZONE, 'yyyy-MM-dd') : String(r[0]), Number(r[1]) || 0, Number(r[2]) || 0, Number(r[3]) || 0]);
+}
+
+function installation_(q) {
+  const i = ['android', 'iphone', 'andere'].indexOf(q.geraet);
+  if (i < 0) return { ok: false, fehler: 'geraet' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const s = zaehlblatt_(), tage = tage_(s), heute = heute_(), n = tage.findIndex(t => t[0] === heute);
+    if (n < 0) {
+      const neu = [0, 0, 0];
+      neu[i] = 1;
+      s.appendRow(["'" + heute].concat(neu));
+    } else {
+      if (tage[n][1] + tage[n][2] + tage[n][3] >= ZAEHLUNGEN_AM_TAG) return { ok: false, fehler: 'voll' };
+      s.getRange(n + 2, i + 2).setValue(tage[n][i + 1] + 1);
+    }
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Für statistik.html, nur mit dem Code aus dem Blatt "Einstellungen"
+function statistik_(q) {
+  const ein = einstellungen_();
+  if (!ein.code || q.code !== ein.code) return { ok: false, fehler: 'code' };
+  return { ok: true, heute: heute_(), tage: tage_(zaehlblatt_()) };
 }
 
 /* ---------- Helfer ---------- */
