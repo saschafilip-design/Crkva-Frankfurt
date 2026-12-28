@@ -119,7 +119,7 @@ select,input,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);
 <p class="m" data-t="Име, телефон и порука шаљу се мејлом свештеницима. Слање иде преко сервиса Google.|Name, Telefon und Nachricht gehen per E-Mail an die Priester. Der Versand läuft über Google.|Your name, phone number and message are emailed to the priests. The email is sent through Google."></p>
 <button class="b" id="fB" data-t="Пошаљи упит|Anfrage senden|Send request"></button></form>
 <p id="fS" role="status" hidden style="margin-top:16px;background:var(--soft);border-radius:14px;padding:16px;font-weight:700"></p>
-<div id="res" hidden><p class="m" id="srp" style="margin-top:16px" data-t="Порука је на српском, да би је свештеници одмах разумели.|Die Nachricht ist auf Serbisch, damit die Priester sie sofort lesen können.|The message is in Serbian so the priests can read it right away." hidden></p><div id="out"></div><div class="bs"><a class="b" id="ml" data-t="Отвори мејл|E-Mail öffnen"></a><button class="b s" id="cp" data-t="Копирај|Kopieren"></button></div><p class="m" style="margin-top:10px">crkvafrankfurt@gmail.com<br>simonturkic@hotmail.de</p></div></section>
+<div id="res" hidden><p class="m" id="srp" style="margin-top:16px" data-t="Порука је на српском, да би је свештеници одмах разумели.|Die Nachricht ist auf Serbisch, damit die Priester sie sofort lesen können.|The message is in Serbian so the priests can read it right away." hidden></p><div id="out"></div><div class="bs"><a class="b" id="ml" data-t="Отвори мејл|E-Mail öffnen"></a><button class="b s" id="cp" data-t="Копирај|Kopieren"></button></div></div><p class="m" style="margin-top:16px"><span data-t="Упит стиже на:|Die Anfrage geht an:|Your request goes to:"></span><br>crkvafrankfurt@gmail.com<br>simonturkic@hotmail.de</p></section>
 </main>
 
 <main id="v-kontakt" class="v" hidden><section><h2 data-t="Свештенство|Priester"></h2><button class="b" data-go="rec" style="width:100%;margin:14px 0 6px" data-t="Реч свештенства|Grußwort der Priester|A word from the priests"></button><div id="pr"></div></section></main>
@@ -1029,7 +1029,7 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
  for(const e of FRM)if(e[7]&&!BLD[e[5]])try{let r=c&&await c.match(u(e[5]));if(!r){const j=await(await fetch(ADR+'?bild='+encodeURIComponent(e[5]),{credentials:'omit'})).json();if(!j.ok)continue;r=new Response(Uint8Array.from(atob(j.bild),x=>x.charCodeAt(0)),{headers:{'Content-Type':'image/jpeg'}});if(c)await c.put(u(e[5]),r.clone())}BLD[e[5]]=URL.createObjectURL(await r.blob());draw()}catch{}
  if(neu&&c)for(const k of await c.keys())if(!FRM.some(e=>u(e[5])===k.url))c.delete(k)};
 if(ADR){lad();document.addEventListener('visibilitychange',()=>document.hidden||lad())}}
-const VER='2026-12-28-24';
+const VER='2026-12-28-25';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 let tag=+today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;upd();if(tag!==+today()){tag=+today();draw()}});upd();
 draw();
