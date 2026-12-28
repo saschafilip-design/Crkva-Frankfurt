@@ -26,6 +26,7 @@ section{padding:24px 0 4px}[hidden]{display:none!important}
 .m{color:var(--mut);font-size:17.5px}
 .b{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 18px;border:0;border-radius:23px;background:var(--wine);color:#fff;text-decoration:none;font-weight:700}
 .b.s{background:var(--soft);color:var(--link)}.bs{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.v.gr>:is(section,.hn){zoom:var(--z)}.v.gr>.hn{padding-inline:calc(18px/var(--z))}.v.gr select{font-size:calc(19px*min(1,1.1/var(--z)));padding-inline:calc(12px/var(--z))}html .v.gr h2{font-size:calc(32px*min(1,1.2/var(--z)))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -651,7 +652,13 @@ const list=()=>{$('list').innerHTML=events(21).filter(e=>!e.at||e.at>new Date())
 // Kachelschrift: so groß wie möglich, in allen Kacheln gleich, ohne dass sich etwas verschiebt
 function kachel(){document.querySelectorAll('.tiles').forEach(t=>{if(!t.offsetParent)return;const l=[...t.children].filter(b=>!b.classList.contains('big'));let g=20;const zu=()=>l.some(b=>b.querySelector('span').scrollWidth>b.clientWidth-4||b.querySelector('span').offsetHeight>46);t.style.setProperty('--ks',g+'px');while(g>15&&zu())t.style.setProperty('--ks',(g-=.5)+'px')})}
 document.fonts&&document.fonts.addEventListener('loadingdone',kachel);addEventListener('resize',kachel);addEventListener('hashchange',()=>setTimeout(kachel));
-const draw=()=>{setTimeout(kachel);document.documentElement.lang=L==='de'||L==='en'?L:L==='lat'?'sr-Latn':'sr';A('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));A('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));document.querySelector('#lb b').textContent={cyr:'СРП',lat:'SRP',de:'DE',en:'EN'}[L];
+// Seiten mit viel freiem Platz: Schrift und Knöpfe so groß, wie es ohne Scrollen passt, höchstens das 1,45-Fache; volle Seiten bleiben, wie sie sind
+function gross(){const v=A('.v').find(e=>!e.hidden);if(!v)return;const setz=z=>{v.classList.toggle('gr',z>1);v.style.setProperty('--z',z)};setz(1);
+ if(/^v-(start|mehr|iphone|android)$/.test(v.id)||(v.id==='v-fejsbuk'&&$('fbh').firstChild))return;
+ const h=document.documentElement,passt=()=>h.scrollHeight<=h.clientHeight;
+ if(passt())for(let i=145;i>100;i-=5){setz(i/100);if(passt())return}setz(1)}
+document.fonts&&document.fonts.addEventListener('loadingdone',gross);addEventListener('resize',gross);
+const draw=()=>{setTimeout(kachel);setTimeout(gross);document.documentElement.lang=L==='de'||L==='en'?L:L==='lat'?'sr-Latn':'sr';A('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));A('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));document.querySelector('#lb b').textContent={cyr:'СРП',lat:'SRP',de:'DE',en:'EN'}[L];
  const now=new Date(),n=events(15).find(e=>e.k==='g'&&(e.at?e.at>now:true));$('nT').textContent=T(n.t);$('nW').textContent=`${cap(T(DAY[n.d.getDay()]))}, ${dt(n.d)}, ${n.at?hm(n.at):T('време на Фејсбуку|Uhrzeit siehe Facebook')}`;$('nC').textContent=cap(left(diff(n.d,today())));
  let x=D(now.getFullYear(),1,7);if(x<today())x=D(now.getFullYear()+1,1,7);const k=diff(x,today());$('xD').textContent=cap(left(k));$('xmas').hidden=k>40;
  let s='',c=0;for(let i=0;i<120&&c<4;i++){const d=add(today(),i);for(const f of feasts(d)){if(c++<4)s+=row(d,T(f),cap(left(i)))}}$('soon').innerHTML=s;
@@ -685,7 +692,7 @@ const lm=o=>{$('lang').hidden=!o;$('lb').setAttribute('aria-expanded',o)};$('lb'
 A('#lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;put('sprache2',L);$('res').hidden=true;draw();anBild();ipBild();if(!$('ins').hidden)ins(true)});
 $('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=D(cur.getFullYear(),cur.getMonth()+1,+b.dataset.d);cal()}};
 $('prev').onclick=()=>{cur=D(cur.getFullYear(),cur.getMonth(),1);sel=cur;cal()};$('next').onclick=()=>{cur=D(cur.getFullYear(),cur.getMonth()+2,1);sel=cur;cal()};
-$('slava').onchange=slava;
+$('slava').onchange=()=>{slava();gross()};
 $('fm').onsubmit=e=>{e.preventDefault();const k=$('fK').selectedOptions[0].textContent,w=$('fD').value?dt(new Date($('fD').value+'T12:00'))+' '+$('fD').value.slice(0,4):'';
  const m=[T('Помаже Бог,|Guten Tag,'),'',T('обраћам се због следећег|ich melde mich wegen')+': '+k+'.',w&&T('Жељени датум|Wunschtermin')+': '+w,$('fM').value,T('Телефон|Telefon')+': '+$('fT').value,'',T('Срдачан поздрав|Viele Grüße'),$('fN').value].filter((x,i)=>x||i===1||i===6).join('\n');
  $('out').textContent=m;$('ml').href='mailto:crkvafrankfurt@gmail.com,simonturkic@hotmail.de?subject='+encodeURIComponent(k)+'&body='+encodeURIComponent(m);$('res').hidden=false;$('res').scrollIntoView({block:'nearest'})};
@@ -694,7 +701,7 @@ $('cp').onclick=()=>navigator.clipboard.writeText($('out').textContent).then(()=
 const FB='https://www.facebook.com/SPC.Frankfurt';
 const mk=(el,h)=>{if(el.firstChild)return;const w=Math.max(280,Math.min(500,el.clientWidth)),f=document.createElement('iframe');f.title='Facebook';f.width=w;f.height=h;f.style.cssText='border:0;display:block;margin:auto;max-width:100%';f.allow='encrypted-media';/* ohne allow-popups: Links im Fenster öffnen nichts, sonst zeigt die Facebook-App eine Fehlermeldung */f.setAttribute('sandbox','allow-scripts allow-same-origin');f.src='https://www.facebook.com/plugins/page.php?href='+encodeURIComponent(FB)+'&tabs=timeline&width='+w+'&height='+h+'&small_header=true&hide_cover='+(h<900)+'&adapt_container_width=true&locale='+(L==='de'?'de_DE':L==='en'?'en_US':'sr_RS');el.append(f)};
 // Das Facebook-Fenster gibt es nur, solange Фејсбук offen ist; beim Verlassen wird es ganz entfernt, damit es keine Fingertipps abfängt
-const fb=()=>{const on=get('fb','')==='1';$('fbh1').hidden=on;$('fbno').hidden=!on;if(on&&neu)mk($('fbh'),680);else $('fbh').innerHTML=''};
+const fb=()=>{const on=get('fb','')==='1';$('fbh1').hidden=on;$('fbno').hidden=!on;if(on&&neu)mk($('fbh'),680);else $('fbh').innerHTML='';gross()};
 // Tippen ins Facebook-Fenster: eigenen, funktionierenden Knopf anbieten
 // nur solange der Facebook-Bereich wirklich zu sehen ist, sonst verdeckt der Hinweis die Kacheln
 const fbSicht=()=>{const r=$('fbh').getBoundingClientRect();return r.height>0&&r.top<innerHeight*.7&&r.bottom>innerHeight*.2};
@@ -804,7 +811,7 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
  for(const e of FRM)if(e[7]&&!BLD[e[5]])try{let r=c&&await c.match(u(e[5]));if(!r){const j=await(await fetch(ADR+'?bild='+encodeURIComponent(e[5]),{credentials:'omit'})).json();if(!j.ok)continue;r=new Response(Uint8Array.from(atob(j.bild),x=>x.charCodeAt(0)),{headers:{'Content-Type':'image/jpeg'}});if(c)await c.put(u(e[5]),r.clone())}BLD[e[5]]=URL.createObjectURL(await r.blob());draw()}catch{}
  if(neu&&c)for(const k of await c.keys())if(!FRM.some(e=>u(e[5])===k.url))c.delete(k)};
 if(ADR){lad();document.addEventListener('visibilitychange',()=>document.hidden||lad())}}
-const VER='2026-12-28-9';
+const VER='2026-12-28-10';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 let tag=+today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;upd();if(tag!==+today()){tag=+today();draw()}});upd();
 draw();
