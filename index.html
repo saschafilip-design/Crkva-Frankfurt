@@ -883,7 +883,11 @@ const draw=()=>{setTimeout(kachel);setTimeout(gross);document.documentElement.la
 const NAME='Храм Васкрсења Христовог|Auferstehungskirche Frankfurt';
 // neu = Фејсбук ist offen, hl = Länge des Verlaufs
 let neu=false,hl=0,ipVon='';
-const go=v=>{if(!$('v-'+v))v='start';if(!$('ins').hidden)ins(false);if(!/^(iphone|android)$/.test(v))ipVon='';neu=v==='fejsbuk';hl=history.length;A('.v').forEach(e=>e.hidden=e.id!=='v-'+v);const b=document.querySelector(`.tiles [data-go="${v}"] span`)||(v==='rec'?document.querySelector('#v-kontakt [data-go=rec]'):v==='iphone'?$('ipK'):v==='android'?$('insM'):v==='impressum'?document.querySelector('#v-mehr [data-go=impressum] span'):null);fbt(false);$('ttl').dataset.t=b?b.dataset.t:NAME;$('ttl').textContent=T($('ttl').dataset.t);$('back').hidden=!b;scrollTo(0,0);if(v==='android'&&ipVon&&$('an2'))$('an2').scrollIntoView();fb();if(v==='iphone'&&ipS.length){ipZeig(0);ipLauf()}};
+const go=v=>{if(!$('v-'+v))v='start';if(!$('ins').hidden)ins(false);if(!/^(iphone|android)$/.test(v))ipVon='';neu=v==='fejsbuk';hl=history.length;A('.v').forEach(e=>e.hidden=e.id!=='v-'+v);const b=document.querySelector(`.tiles [data-go="${v}"] span`)||(v==='rec'?document.querySelector('#v-kontakt [data-go=rec]'):v==='iphone'?$('ipK'):v==='android'?$('insM'):v==='impressum'?document.querySelector('#v-mehr [data-go=impressum] span'):null);fbt(false);$('ttl').dataset.t=b?b.dataset.t:NAME;$('ttl').textContent=T($('ttl').dataset.t);$('back').hidden=!b;scrollTo(0,0);if(v==='android'&&ipVon&&$('an2'))$('an2').scrollIntoView();fb();if(v==='iphone'&&ipS.length){ipZeig(0);ipLauf()}if(!document.hidden)merk()};
+// Nach 30 Minuten Pause mit der Startseite beginnen, auch wenn Android die App mit der alten Seite zurückholt. „da“ im Verlauf heißt: Diese Seite war schon offen. Ein frisch angetippter Link (z. B. #termine) hat das nicht und bleibt.
+const merk=()=>{if(!(history.state&&history.state.da))history.replaceState({...history.state,da:1},'')},
+ frisch=()=>{const w=Number(get('weg','0'));put('weg','0');if(w&&Date.now()-w>18e5&&history.state&&history.state.da){history.replaceState({da:1},'','#start');dispatchEvent(new PopStateEvent('popstate'));go('start')}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){merk();put('weg',String(Date.now()))}else{frisch();merk()}});
 // Schriftgröße nur bei den Gebeten
 {const z=()=>$('prm').style.setProperty('--gz',get('gz','1'));$('gz').onclick=()=>{put('gz',{1:'1.2','1.2':'1.4','1.4':'1'}[get('gz','1')]||'1');z()};z()}
 // Galerie: Foto groß ansehen, wischen, mit der Zurück-Taste schließen
@@ -1035,13 +1039,13 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
  for(const e of FRM)if(e[7]&&!BLD[e[5]])try{let r=c&&await c.match(u(e[5]));if(!r){const j=await(await fetch(ADR+'?bild='+encodeURIComponent(e[5]),{credentials:'omit'})).json();if(!j.ok)continue;r=new Response(Uint8Array.from(atob(j.bild),x=>x.charCodeAt(0)),{headers:{'Content-Type':'image/jpeg'}});if(c)await c.put(u(e[5]),r.clone())}BLD[e[5]]=URL.createObjectURL(await r.blob());draw()}catch{}
  if(neu&&c)for(const k of await c.keys())if(!FRM.some(e=>u(e[5])===k.url))c.delete(k)};
 if(ADR){lad();document.addEventListener('visibilitychange',()=>document.hidden||lad())}}
-const VER='2026-12-29-1';
+const VER='2026-12-29-2';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 let tag=+today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;upd();if(tag!==+today()){tag=+today();draw()}});upd();
 draw();
 // Höhe von Kopfzeile und Hinweis messen, damit alle Kacheln ohne Scrollen passen
 {const m=()=>document.documentElement.style.setProperty('--top',document.querySelector('header').offsetHeight+document.querySelector('.proto').offsetHeight+'px');new ResizeObserver(m).observe(document.querySelector('.proto'));m()}
-go(location.hash.slice(1)||'start');
+frisch();go(location.hash.slice(1)||'start');
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
