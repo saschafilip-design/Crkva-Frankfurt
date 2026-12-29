@@ -21,7 +21,9 @@ const SPALTEN = ['id', 'token', 'eingegangen', 'status', 'datum', 'titel', 'text
 const BILD_MAX = 3000000; // Zeichen in Base64, etwa 2,2 MB
 const PDF_MAX = 14000000; // etwa 10 MB
 const ANFRAGEN_AM_TAG = 15; // Taufe, Hochzeit usw.; ist die Grenze erreicht, nimmt die App wieder die Mail-App des Handys
-const AM_TAG = 40; // höchstens so viele Einträge am Tag, Google erlaubt 100 E-Mails am Tag
+const AM_TAG = 10; // höchstens so viele Einträge am Tag, Google erlaubt 100 E-Mail-Empfänger am Tag
+const RESERVE = 30; // so viele E-Mail-Empfänger am Tag bleiben für Taufe, Hochzeit usw. frei
+const LINK_TAGE = 30; // so lange gilt der Link aus der Freigabe-Mail
 
 function einrichten() {
   const p = PropertiesService.getScriptProperties();
@@ -137,6 +139,11 @@ function neu_(q) {
 function zeigen_(q) {
   const z = mitToken_(q.token);
   if (!z) return { ok: false, fehler: 'token' };
+  if (abgelaufen_(z)) {
+    // Ein alter Link kann nur noch etwas aus der App nehmen, das gerade darin steht
+    if (!oeffentlich_(z)) return { ok: false, fehler: 'alt' };
+    return { ok: true, eintrag: { status: z.status, eingegangen: z.eingegangen, nachricht: '', nachricht_de: '', datum: z.datum, titel: z.titel, text: z.text, vorbei: false, pdf: false, alt: true } };
+  }
   const r = { ok: true, eintrag: {
     status: z.status, eingegangen: z.eingegangen, nachricht: z.nachricht, nachricht_de: z.nachricht_de,
     datum: z.datum, titel: z.titel, text: z.status === 'offen' ? z.nachricht : z.text, vorbei: !!z.datum && z.datum < heute_(), pdf: !!z.pdf } };
@@ -147,13 +154,14 @@ function zeigen_(q) {
 // Das ganze PDF, nur mit dem Link aus der E-Mail; die App bekommt nur das Bild der ersten Seiten
 function pdf_(q) {
   const z = mitToken_(q.token);
-  return z && z.pdf ? { ok: true, pdf: Utilities.base64Encode(DriveApp.getFileById(z.pdf).getBlob().getBytes()) } : { ok: false, fehler: 'token' };
+  return z && z.pdf && !abgelaufen_(z) ? { ok: true, pdf: Utilities.base64Encode(DriveApp.getFileById(z.pdf).getBlob().getBytes()) } : { ok: false, fehler: 'token' };
 }
 
 // Liest das Plakat einmal ab und merkt sich den Text; liefert einen Vorschlag fürs Datum und die Zeilen für den Titel
 function lesen_(q) {
   const z = mitToken_(q.token);
   if (!z) return { ok: false, fehler: 'token' };
+  if (abgelaufen_(z)) return { ok: false, fehler: 'alt' };
   let t = z.gelesen;
   if (!t && z.bild) {
     t = sauber_(plakatText_(z.bild), 3000) || '-';
@@ -214,6 +222,16 @@ function entscheiden_(q) {
   try {
     const z = mitToken_(q.token);
     if (!z) return { ok: false, fehler: 'token' };
+    const war = oeffentlich_(z);
+    if (abgelaufen_(z) && !(q.status === 'nein' && war)) return { ok: false, fehler: 'alt' };
+    // Nichts kommt unbemerkt in die App: erst die E-Mail an alle, die freigeben dürfen, dann der Eintrag
+    if (q.status === 'ja' && !(war && ['datum', 'titel', 'text'].every(k => z[k] === neu[k]))) {
+      const mails = einstellungen_().mails;
+      if (mails && MailApp.getRemainingDailyQuota() < mails.split(',').length + RESERVE) return { ok: false, fehler: 'voll' };
+      meldung_(mails, war ? 'In der Kirchen-App geändert' : 'Neu in der Kirchen-App', neu, z.token);
+    } else if (q.status === 'nein' && war) {
+      try { meldung_(einstellungen_().mails, 'Aus der Kirchen-App genommen', z, z.token); } catch (err) { console.error(err); }
+    }
     setzen_(z, neu);
     CacheService.getScriptCache().remove('liste');
     return { ok: true, status: q.status };
@@ -222,11 +240,19 @@ function entscheiden_(q) {
   }
 }
 
+// Kurze Nachricht nach jeder Entscheidung, damit eine fremde Freigabe sofort auffällt
+function meldung_(mails, betreff, e, token) {
+  if (!mails) return;
+  MailApp.sendEmail({ to: mails, name: 'Kirchen-App', subject: betreff + ': ' + e.titel.replace(/\s+/g, ' '),
+    body: [betreff + '.', 'Titel: ' + e.titel + '\nDatum: ' + e.datum.split('-').reverse().join('.') + (e.text ? '\nText: ' + e.text : ''),
+      'Wart ihr das nicht? Dann nehmt es hier wieder aus der App und sagt Sascha Bescheid:', SEITE + 'freigabe.html#t=' + token].join('\n\n') });
+}
+
 function mail_(z, blob, pdf, ein) {
   if (!ein.mails) return;
   const link = SEITE + 'freigabe.html#t=' + z.token;
   const h = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/\n/g, '<br>');
-  const satz = 'Erscheint erst in der App, wenn du es freigibst.';
+  const satz = 'Erscheint erst in der App, wenn du es freigibst. Der Link gilt ' + LINK_TAGE + ' Tage.';
   const mail = {
     to: ein.mails, name: 'Kirchen-App',
     subject: pdf ? 'Neues PDF für die Kirchen-App' : blob ? 'Neues Plakat für die Kirchen-App' : 'Neue Nachricht für die Kirchen-App',
@@ -328,6 +354,7 @@ function zeilen_() {
   });
 }
 
+function abgelaufen_(z) { return z.eingegangen.slice(0, 10) < Utilities.formatDate(new Date(Date.now() - LINK_TAGE * 864e5), ZONE, 'yyyy-MM-dd'); }
 function mitToken_(t) { return typeof t === 'string' && t.length > 20 ? zeilen_().find(z => z.token === t) : null; }
 
 // Nur diese Felder verlassen die Tabelle, nie das Token oder die ursprüngliche Nachricht
