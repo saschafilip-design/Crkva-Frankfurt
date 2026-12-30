@@ -759,6 +759,13 @@ const PRM=[
 "O holy Angel, who standest by my wretched soul and lookest upon my passionate life, forsake me not, a sinner, nor depart from me because of my lack of self-restraint. Give no place to the evil demon to rule over me through the violence of this mortal body. Strengthen my poor and feeble hand, and guide me on the path of salvation. O holy Angel of God, guardian and protector of my wretched soul and body, forgive me all wherewith I have offended thee all the days of my life; and if I have sinned in this past night, protect me today, and keep me from every temptation of the devil, that I may not anger God by any sin; and pray for me to the Lord, that he may strengthen me in the fear of him, and show me to be a worthy servant of his goodness. Amen."
 ],
 [
+"Молитва Анђелу чувару, пре спавања|Gebet zum Schutzengel vor dem Schlafen",
+"Prayer to the Guardian Angel before sleep",
+"Анђеле Христов, чувару мој свети, душе и тела мога покровитељу, опрости ми све што згреших у данашњи дан и избави ме од свакога лукавства непријатељског ми противника, да не бих никаквим грехом разгневио Бога мог; но моли се за мене грешног и недостојног слугу, да ме покажеш достојна доброте и милости Свесвете Тројице, Матере Господа мога Исуса Христа и свих светих. Амин.",
+"Engel Christi, mein heiliger Hüter, Beschützer meiner Seele und meines Leibes, vergib mir alles, was ich am heutigen Tag gesündigt habe, und errette mich von aller Arglist des Widersachers, der mir feind ist, damit ich meinen Gott durch keine Sünde erzürne; bete vielmehr für mich, den sündigen und unwürdigen Diener, damit du mich der Güte und Barmherzigkeit der Allheiligen Dreieinigkeit, der Mutter meines Herrn Jesus Christus und aller Heiligen würdig erweist. Amen.",
+"O Angel of Christ, my holy guardian, protector of my soul and body, forgive me all wherein I have sinned this day, and deliver me from every wile of the adversary who is hostile to me, that I may not anger my God by any sin; but pray for me, a sinful and unworthy servant, that thou mayest show me worthy of the goodness and mercy of the All-holy Trinity, of the Mother of my Lord Jesus Christ, and of all the saints. Amen."
+],
+[
 "Пресветој Богородици|Zur Gottesmutter",
 "To the Mother of God"
 ],
@@ -1052,7 +1059,7 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
  for(const e of FRM)if(e[7]&&!BLD[e[5]])try{let r=c&&await c.match(u(e[5]));if(!r){const j=await(await fetch(ADR+'?bild='+encodeURIComponent(e[5]),{credentials:'omit'})).json();if(!j.ok)continue;r=new Response(Uint8Array.from(atob(j.bild),x=>x.charCodeAt(0)),{headers:{'Content-Type':'image/jpeg'}});if(c)await c.put(u(e[5]),r.clone())}BLD[e[5]]=URL.createObjectURL(await r.blob());draw()}catch{}
  if(neu&&c)for(const k of await c.keys())if(!FRM.some(e=>u(e[5])===k.url))c.delete(k)};
 if(ADR){lad();document.addEventListener('visibilitychange',()=>document.hidden||lad())}}
-const VER='2026-12-30-3';
+const VER='2026-12-30-4';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 let tag=+today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;upd();if(tag!==+today()){tag=+today();draw()}});upd();
 draw();
