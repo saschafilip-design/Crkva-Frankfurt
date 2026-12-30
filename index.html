@@ -74,7 +74,7 @@ header .in{position:relative}#lang{position:absolute;right:14px;top:calc(100% + 
 
 <main id="v-termine" class="v" hidden>
 <section><h2 data-t="Богослужења и термини|Gottesdienste und Termine"></h2><p class="m" data-t="Распоред парохије за 2027. годину. Измене се објављују на Фејсбуку.|Plan der Gemeinde für 2027. Änderungen stehen auf Facebook.|The parish schedule for 2027. Changes are posted on Facebook."></p>
-<style>#ort{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}#ort button:last-child:nth-child(odd){grid-column:1/-1}#ort button{min-height:50px;border:1.5px solid var(--gold);border-radius:14px;background:#fffdf9;color:var(--link);font:inherit;font-weight:700;padding:4px}#ort [aria-pressed=true]{background:var(--wine);color:#fff}#ortA{margin-top:16px}#ortA img{display:block;width:100%;height:auto;border-radius:14px;margin-top:16px}#ortA small{display:block;margin-top:4px;font-size:14px;color:var(--mut)}#list h3.mo{font-size:24px;margin:24px 0 2px;color:var(--link)}#list .hin{background:var(--soft);border-radius:14px;padding:14px 16px;margin:14px 0}</style>
+<style>#ort{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}#ort button{min-height:50px;border:1.5px solid var(--gold);border-radius:14px;background:#fffdf9;color:var(--link);font:inherit;font-weight:700;padding:4px}#ort [aria-pressed=true]{background:#f3d288;border-color:var(--wine)}#ort [aria-pressed=true]:before{content:'✓ '/''}#ort button:first-child{grid-column:1/-1;min-height:62px;font-size:1.25em;background:var(--wine);color:#fff}#ort button:first-child[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold)}#ortA{margin-top:16px}#ortA img{display:block;width:100%;height:auto;border-radius:14px;margin-top:16px}#ortA small{display:block;margin-top:4px;font-size:14px;color:var(--mut)}#list h3.mo{font-size:24px;margin:24px 0 2px;color:var(--link)}#list .hin{background:var(--soft);border-radius:14px;padding:14px 16px;margin:14px 0}</style>
 <div id="ort"></div><div id="ortA"></div><div id="list"></div></section></main>
 
 <main id="v-kalender" class="v" hidden>
@@ -1057,7 +1057,7 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
  for(const e of FRM)if(e[7]&&!BLD[e[5]])try{let r=c&&await c.match(u(e[5]));if(!r){const j=await(await fetch(ADR+'?bild='+encodeURIComponent(e[5]),{credentials:'omit'})).json();if(!j.ok)continue;r=new Response(Uint8Array.from(atob(j.bild),x=>x.charCodeAt(0)),{headers:{'Content-Type':'image/jpeg'}});if(c)await c.put(u(e[5]),r.clone())}BLD[e[5]]=URL.createObjectURL(await r.blob());draw()}catch{}
  if(neu&&c)for(const k of await c.keys())if(!FRM.some(e=>u(e[5])===k.url))c.delete(k)};
 if(ADR){lad();document.addEventListener('visibilitychange',()=>document.hidden||lad())}}
-const VER='2026-12-30-12';
+const VER='2026-12-30-13';
 const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim().replace(/^v /,'');if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 let tag=+today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;upd();if(tag!==+today()){tag=+today();draw()}});upd();
 draw();
