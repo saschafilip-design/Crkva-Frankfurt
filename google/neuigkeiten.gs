@@ -14,7 +14,7 @@
  * Funktionen mit _ am Ende sind von außen nicht aufrufbar.
  * Dieses Repository ist öffentlich: Codes, Namen und E-Mail-Adressen stehen nur in der Tabelle.
  */
-const SEITE = 'https://saschafilip-design.github.io/Crkva-Frankfurt/';
+const SEITE = 'https://app.crkva-frankfurt.org/';
 const ZONE = 'Europe/Berlin';
 const SPALTEN = ['id', 'token', 'eingegangen', 'status', 'datum', 'titel', 'text', 'bild', 'breite', 'hoehe',
   'titel_de', 'text_de', 'titel_en', 'text_en', 'nachricht', 'nachricht_de', 'gelesen', 'pdf'];
