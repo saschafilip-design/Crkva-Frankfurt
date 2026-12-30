@@ -897,9 +897,10 @@ const NAME='Храм Васкрсења Христовог|Auferstehungskirche F
 // neu = Фејсбук ist offen, hl = Länge des Verlaufs
 let neu=false,hl=0,ipVon='';
 const go=v=>{if(!$('v-'+v))v='start';if(!$('ins').hidden)ins(false);if(!/^(iphone|android)$/.test(v))ipVon='';neu=v==='fejsbuk';hl=history.length;A('.v').forEach(e=>e.hidden=e.id!=='v-'+v);const b=document.querySelector(`.tiles [data-go="${v}"] span`)||(v==='rec'?document.querySelector('#v-kontakt [data-go=rec]'):/^(impressum|datenschutz)$/.test(v)?document.querySelector(`#v-mehr [data-go=${v}] span`):null);fbt(false);$('ttl').dataset.t=b?b.dataset.n||b.dataset.t:NAME;$('ttl').textContent=T($('ttl').dataset.t);$('back').hidden=!b;scrollTo(0,0);if(v==='android'&&ipVon&&$('an2'))$('an2').scrollIntoView();fb();if(v==='iphone'&&ipS.length){ipZeig(0);ipLauf()}if(!document.hidden)merk()};
-// Nach 30 Minuten Pause mit der Startseite beginnen, auch wenn Android die App mit der alten Seite zurückholt. „da“ im Verlauf heißt: Diese Seite war schon offen. Ein frisch angetippter Link (z. B. #termine) hat das nicht und bleibt.
-const merk=()=>{if(!(history.state&&history.state.da))history.replaceState({...history.state,da:1},'')},
- frisch=()=>{const w=Number(get('weg','0'));put('weg','0');if(w&&Date.now()-w>18e5&&history.state&&history.state.da){history.replaceState({da:1},'','#start');dispatchEvent(new PopStateEvent('popstate'));go('start')}};
+// Nach 2 Minuten Pause (PAUSE, in Millisekunden) mit der Startseite beginnen, eine angefangene Anfrage bleibt 30 Minuten offen. Gilt auch, wenn Android die App mit der alten Seite zurückholt. „da“ im Verlauf heißt: Diese Seite war schon offen. Ein frisch angetippter Link (z. B. #termine) hat das nicht und bleibt.
+const PAUSE=12e4,voll=()=>['fN','fT','fD','fM'].some(i=>$(i).value),
+ merk=()=>{if(!(history.state&&history.state.da))history.replaceState({...history.state,da:1},'')},
+ frisch=()=>{const w=Number(get('weg','0'));put('weg','0');if(w&&Date.now()-w>(!$('v-anfrage').hidden&&voll()?18e5:PAUSE)&&history.state&&history.state.da){history.replaceState({da:1},'','#start');dispatchEvent(new PopStateEvent('popstate'));go('start')}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){merk();put('weg',String(Date.now()))}else{frisch();merk()}});
 // Schriftgröße nur bei den Gebeten
 {const z=()=>$('prm').style.setProperty('--gz',get('gz','1'));$('gz').onclick=()=>{put('gz',{1:'1.2','1.2':'1.4','1.4':'1'}[get('gz','1')]||'1');z()};z()}
@@ -1058,8 +1059,8 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
  for(const e of FRM)if(e[7]&&!BLD[e[5]])try{let r=c&&await c.match(u(e[5]));if(!r){const j=await(await fetch(ADR+'?bild='+encodeURIComponent(e[5]),{credentials:'omit'})).json();if(!j.ok)continue;r=new Response(Uint8Array.from(atob(j.bild),x=>x.charCodeAt(0)),{headers:{'Content-Type':'image/jpeg'}});if(c)await c.put(u(e[5]),r.clone())}BLD[e[5]]=URL.createObjectURL(await r.blob());draw()}catch{}
  if(neu&&c)for(const k of await c.keys())if(!FRM.some(e=>u(e[5])===k.url))c.delete(k)};
 if(ADR){lad();document.addEventListener('visibilitychange',()=>document.hidden||lad())}}
-const VER='2026-12-30-16';
-const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim().replace(/^v /,'');if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
+const VER='2026-12-30-17';
+const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim().replace(/^v /,'');if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden&&!voll()){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 let tag=+today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;upd();if(tag!==+today()){tag=+today();draw()}});upd();
 draw();
 // Höhe der Kopfzeile messen, damit alle Kacheln ohne Scrollen passen
