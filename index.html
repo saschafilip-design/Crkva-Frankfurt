@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crkva Frankfurt App</title>
 <!-- Vorschau bei Facebook, WhatsApp usw. Bei neuer Adresse beide Links hier ändern. -->
-<meta property="og:type" content="website"><meta property="og:site_name" content="Crkva Frankfurt"><meta property="og:url" content="https://saschafilip-design.github.io/Crkva-Frankfurt/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Crkva Frankfurt"><meta property="og:url" content="https://app.crkva-frankfurt.org/">
 <meta property="og:title" content="Храм Васкрсења Христовог, Франкфурт"><meta property="og:description" content="Апликација наше цркве: богослужења, календар и вести. App der serbisch-orthodoxen Kirche in Frankfurt.">
-<meta property="og:image" content="https://saschafilip-design.github.io/Crkva-Frankfurt/vorschau-poziv.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Апликација наше цркве. Додирни и отвори."><meta property="og:locale" content="sr_RS"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://app.crkva-frankfurt.org/vorschau-poziv.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Апликација наше цркве. Додирни и отвори."><meta property="og:locale" content="sr_RS"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Klickbarer Prototyp einer Gemeinde-App für die Serbische Orthodoxe Kirche in Frankfurt am Main. Startbildschirm mit Kacheln, die je einen Bereich öffnen: Termine, einen Kirchenkalender mit Feiertagen, Slavas und Fastentagen, Gemeindeleben und Kontakt zu den Priestern. Auf Serbisch (kyrillisch und lateinisch), Deutsch und Englisch, in Marmor, Weinrot und Gold mit einem Auferstehungsfresko. Church app, parish app, crkveni kalendar.">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#7a1230"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="symbol-192.png"><link rel="apple-touch-icon" href="symbol-192.png"><link rel="stylesheet" href="schrift/schrift.css">
 <style>
@@ -1051,6 +1051,7 @@ insH();setTimeout(auto,3000);document.addEventListener('visibilitychange',()=>do
 {const z=()=>$('off').hidden=navigator.onLine;addEventListener('online',()=>{z();upd()});addEventListener('offline',z);z()}
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active.postMessage({schriften:performance.getEntriesByType('resource').map(e=>e.name)}),1500)).catch(()=>{}));
 // Update: version.txt am Zwischenspeicher vorbei lesen; ist sie neuer, Seite frisch laden (höchstens einmal je Version)
+// Das "v " am Anfang von version.txt muss bleiben: Apps von der alten Adresse (github.io) laden sich sonst kaputt.
 // Formular-Einträge laden, höchstens alle 5 Minuten; Plakate einmal holen und auf dem Handy behalten
 {let zul=0;const lad=async()=>{if(!ADR||Date.now()-zul<3e5)return;zul=Date.now();let a;
  try{const r=await(await fetch(ADR,{credentials:'omit'})).json();if(!r.ok||!Array.isArray(r.ev))throw 0;a=r.ev;put('frm',JSON.stringify(a));frm(a);draw()}catch{zul=0}
@@ -1058,8 +1059,8 @@ if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWork
  for(const e of FRM)if(e[7]&&!BLD[e[5]])try{let r=c&&await c.match(u(e[5]));if(!r){const j=await(await fetch(ADR+'?bild='+encodeURIComponent(e[5]),{credentials:'omit'})).json();if(!j.ok)continue;r=new Response(Uint8Array.from(atob(j.bild),x=>x.charCodeAt(0)),{headers:{'Content-Type':'image/jpeg'}});if(c)await c.put(u(e[5]),r.clone())}BLD[e[5]]=URL.createObjectURL(await r.blob());draw()}catch{}
  if(neu&&c)for(const k of await c.keys())if(!FRM.some(e=>u(e[5])===k.url))c.delete(k)};
 if(ADR){lad();document.addEventListener('visibilitychange',()=>document.hidden||lad())}}
-const VER='2026-12-30-6';
-const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
+const VER='2026-12-30-7';
+const upd=async()=>{try{if(!$('v-start').hidden||!inst){const v=(await(await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim().replace(/^v /,'');if(/^[\w-]{8,30}$/.test(v)&&v!==VER&&sessionStorage.getItem('upd')!==v&&$('v-anfrage').hidden){sessionStorage.setItem('upd',v);await fetch(location.pathname,{cache:'reload'});location.reload()}}}catch{}};
 let tag=+today();document.addEventListener('visibilitychange',()=>{if(document.hidden)return;upd();if(tag!==+today()){tag=+today();draw()}});upd();
 draw();
 // Höhe von Kopfzeile und Hinweis messen, damit alle Kacheln ohne Scrollen passen
